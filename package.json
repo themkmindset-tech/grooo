@@ -1,0 +1,18 @@
+{
+  "name": "join-group-link-directory",
+  "version": "1.0.0",
+  "description": "Verified Social Groups & Channels Directory with CRUD Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js",
+    "seed": "node --no-warnings scripts/seed.js",
+    "preflight": "node --no-warnings scripts/preflight.js",
+    "seo-check": "node --no-warnings scripts/seo-check.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "private": true
+}

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Join Group Link Directory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="/" class="flex items-center gap-gutter-sm text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            </span>
+            <span class="font-headline text-title-lg">Join Group Link</span>
+          </a>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Admin CRUD</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="/" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">public</span>
+            <span>Public Directory</span>
+          </a>
+          <div id="header-admin-controls" class="hidden items-center gap-gutter-sm">
+            <span id="header-admin-name" class="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant"></span>
+            <button id="logout-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error font-label text-label-md hover:bg-light-error-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl">
+
+      <!-- Auth Loading State -->
+      <section id="auth-loading" class="py-section text-center font-body text-body-md text-light-on-surface-variant">
+        Checking admin session...
+      </section>
+
+      <!-- First-Run Admin Setup View -->
+      <section id="setup-view" class="hidden max-w-md mx-auto my-gutter-xl p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">First-Time Setup</span>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Create Admin Account</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            No administrator exists yet. Create your initial admin credentials to unlock directory management.
+          </p>
+        </div>
+        <div id="setup-error" class="hidden p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+        <form id="setup-form" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="setup-username" class="font-label text-label-md text-light-on-surface">Admin Username</label>
+            <input id="setup-username" type="text" required minlength="3" maxlength="40" autocomplete="username" placeholder="e.g. admin" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="setup-password" class="font-label text-label-md text-light-on-surface">Password (min 8 chars)</label>
+            <input id="setup-password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter a strong password" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            <span>Create Admin &amp; Enter Panel</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Admin Login View -->
+      <section id="login-view" class="hidden max-w-md mx-auto my-gutter-xl p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-light-on-surface">Admin Sign In</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Sign in to create, edit, verify, approve, or remove directory listings.
+          </p>
+        </div>
+        <div id="login-error" class="hidden p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+        <form id="login-form" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="login-username" class="font-label text-label-md text-light-on-surface">Username</label>
+            <input id="login-username" type="text" required autocomplete="username" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="login-password" class="font-label text-label-md text-light-on-surface">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+            <span>Sign In</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Authenticated Dashboard -->
+      <section id="dashboard-view" class="hidden flex-col gap-gutter-lg">
+
+        <!-- Toast Alert -->
+        <div id="admin-toast" class="hidden items-center justify-between gap-gutter-md p-gutter-md rounded-md border font-body text-body-md"></div>
+
+        <!-- Workspace Section Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container border border-light-outline-variant" role="tablist" aria-label="Admin workspace sections">
+          <button type="button" data-admin-section="listings" class="admin-section-tab px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">Listings CRUD</button>
+          <button type="button" data-admin-section="seo-pages" class="admin-section-tab px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">SEO Pages &amp; Keywords</button>
+          <button type="button" data-admin-section="topics" class="admin-section-tab px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">50 SEO + GEO Roadmap</button>
+          <button type="button" data-admin-section="articles" class="admin-section-tab px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Editorial Guides</button>
+          <button type="button" data-admin-section="reviews" class="admin-section-tab px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">UGC Reviews</button>
+          <button type="button" data-admin-section="quality" class="admin-section-tab px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Quality, Freshness &amp; GSC</button>
+        </div>
+
+        <div id="panel-listings" class="admin-panel flex flex-col gap-gutter-lg">
+
+        <!-- KPI Stats Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <button type="button" data-kpi-status="active" class="kpi-btn text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Active Listings</span>
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check_circle</span>
+            </div>
+            <p id="kpi-active" class="font-headline text-headline-lg text-light-primary tabular-nums mt-gutter-xs">0</p>
+          </button>
+
+          <button type="button" data-kpi-status="pending" class="kpi-btn text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Pending Review</span>
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">pending_actions</span>
+            </div>
+            <p id="kpi-pending" class="font-headline text-headline-lg text-warning tabular-nums mt-gutter-xs">0</p>
+          </button>
+
+          <button type="button" data-kpi-status="flagged" class="kpi-btn text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Flagged Links</span>
+              <span class="material-symbols-outlined text-[20px] text-light-error" aria-hidden="true">flag</span>
+            </div>
+            <p id="kpi-flagged" class="font-headline text-headline-lg text-light-error tabular-nums mt-gutter-xs">0</p>
+          </button>
+
+          <button type="button" data-kpi-status="all" class="kpi-btn text-left p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Verified Active</span>
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">verified</span>
+            </div>
+            <p id="kpi-verified" class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-gutter-xs">0</p>
+          </button>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="flex flex-col gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <!-- Status Tabs -->
+            <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant" role="tablist" aria-label="Filter by status">
+              <button type="button" data-status-tab="all" class="status-tab px-gutter-md py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">All</button>
+              <button type="button" data-status-tab="pending" class="status-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Pending</button>
+              <button type="button" data-status-tab="active" class="status-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Active</button>
+              <button type="button" data-status-tab="flagged" class="status-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Flagged</button>
+              <button type="button" data-status-tab="rejected" class="status-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Rejected</button>
+              <button type="button" data-status-tab="archived" class="status-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Archived</button>
+            </div>
+
+            <button id="open-create-modal" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Add Listing</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm">
+            <div class="lg:col-span-2 flex items-center gap-gutter-xs px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span>
+              <input id="admin-search" type="search" placeholder="Search title, URL, country, description..." class="w-full border-0 bg-transparent text-light-on-surface font-body text-body-md focus:ring-0 py-gutter-xs">
+            </div>
+
+            <select id="admin-platform-filter" aria-label="Filter by platform" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs">
+              <option value="all">All Platforms</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Arattai">Arattai</option>
+              <option value="Telegram">Telegram</option>
+              <option value="Discord">Discord</option>
+              <option value="Signal">Signal</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Slack">Slack</option>
+              <option value="Reddit">Reddit</option>
+            </select>
+
+            <select id="admin-category-filter" aria-label="Filter by category" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs">
+              <option value="all">All Categories</option>
+              <option value="Jobs & Hiring">Jobs &amp; Hiring</option>
+              <option value="Tech & Dev">Tech &amp; Dev</option>
+              <option value="Education & Study">Education &amp; Study</option>
+              <option value="Finance & Business">Finance &amp; Business</option>
+              <option value="Deals & Shopping">Deals &amp; Shopping</option>
+              <option value="News & Local">News &amp; Local</option>
+            </select>
+
+            <select id="admin-sort" aria-label="Sort listings" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs">
+              <option value="updated_desc">Recently Updated</option>
+              <option value="reports_desc">Most Reported</option>
+              <option value="title_asc">Title A–Z</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar -->
+        <div id="bulk-bar" class="hidden flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-secondary-container text-light-on-secondary-container border border-light-primary/20">
+          <span id="bulk-count" class="font-label text-label-lg">0 selected</span>
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" data-bulk-action="approve" class="bulk-action-btn px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">Approve</button>
+            <button type="button" data-bulk-action="verify" class="bulk-action-btn px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Mark Verified</button>
+            <button type="button" data-bulk-action="clearReports" class="bulk-action-btn px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Clear Flags</button>
+            <button type="button" data-bulk-action="archive" class="bulk-action-btn px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Archive</button>
+            <button type="button" data-bulk-action="delete" class="bulk-action-btn px-gutter-sm py-gutter-xs rounded bg-light-error text-light-on-error font-label text-label-md">Delete Selected</button>
+          </div>
+        </div>
+
+        <!-- Listings Table -->
+        <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="p-gutter-md w-10">
+                    <input id="select-all-rows" type="checkbox" aria-label="Select all rows" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Community &amp; URL</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Platform</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Category / Region</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Flags</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-light-surface-container-high">
+              </tbody>
+            </table>
+          </div>
+
+          <div id="admin-empty-table" class="hidden p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant">
+            No listings match your current filters.
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant">
+            <span id="admin-pagination-info" class="font-mono text-mono-sm text-light-on-surface-variant">0 listings</span>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="prev-page-btn" type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface disabled:opacity-40">Previous</button>
+              <button id="next-page-btn" type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface disabled:opacity-40">Next</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audit Log Section -->
+        <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-lg text-light-on-surface">Recent Moderation &amp; Audit Log</h2>
+            <button id="refresh-audit-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <ul id="audit-log-list" class="divide-y divide-light-surface-container-high font-body text-body-sm">
+          </ul>
+        </section>
+
+        </div><!-- end #panel-listings -->
+
+        <!-- SEO Pages & Keyword Mapping Panel -->
+        <div id="panel-seo-pages" class="admin-panel hidden flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Programmatic SEO Landing Pages &amp; Keyword Map</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Pages set to <code>auto</code> only enter <code>sitemap.xml</code> once matching active listings meet their threshold.</p>
+            </div>
+            <button id="open-seo-page-modal" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Add SEO Page</span>
+            </button>
+          </div>
+          <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">URL &amp; H1</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Primary Keyword</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Matches / Threshold</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Indexation</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">GSC (Impr / Clicks)</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-pages-tbody" class="divide-y divide-light-surface-container-high"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Editorial Guides CMS Panel -->
+        <div id="panel-articles" class="admin-panel hidden flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Editorial Guides &amp; Blog CMS</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Published guides render at <code>/guides/&lt;slug&gt;/</code> with Article JSON-LD and enter <code>sitemap-guides.xml</code>.</p>
+            </div>
+            <button id="open-article-modal" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>New Guide</span>
+            </button>
+          </div>
+          <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Title &amp; Slug</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Category</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="articles-tbody" class="divide-y divide-light-surface-container-high"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 50 SEO + GEO Content Roadmap Panel -->
+        <div id="panel-topics" class="admin-panel hidden flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">50 SEO + GEO Content Cluster Roadmap</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Generate structured, data-grounded GEO drafts (40–60 word Quick Answer + FAQs + live group links) into Editorial Guides for review before publishing.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <select id="topics-cluster-filter" aria-label="Filter topics by cluster" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                <option value="all">All Clusters (50)</option>
+                <option value="Cluster A: Main WhatsApp Keywords">Cluster A: Main WhatsApp</option>
+                <option value="Cluster B: Education & Students">Cluster B: Education</option>
+                <option value="Cluster C: Jobs & Career">Cluster C: Jobs &amp; Career</option>
+                <option value="Cluster D: Business, Tech & Finance">Cluster D: Business &amp; Tech</option>
+                <option value="Cluster E: Regional & Language">Cluster E: Regional &amp; Language</option>
+                <option value="Cluster F: Entertainment & Lifestyle">Cluster F: Entertainment</option>
+              </select>
+              <select id="topics-status-filter" aria-label="Filter topics by status" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                <option value="all">All Statuses</option>
+                <option value="planned">Planned</option>
+                <option value="drafted">Drafted</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+          </div>
+          <div id="topics-status-banner" class="hidden p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-sm"></div>
+          <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">#</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Topic &amp; Target Slug</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Cluster &amp; Primary Keyword</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="topics-tbody" class="divide-y divide-light-surface-container-high"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- UGC Reviews Moderation Panel -->
+        <div id="panel-reviews" class="admin-panel hidden flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">UGC Reviews Moderation</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Approve genuine community reviews to display on group detail pages with AggregateRating schema.</p>
+          </div>
+          <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Community</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Author &amp; Rating</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Comment</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th class="p-gutter-md font-label text-label-md text-light-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-tbody" class="divide-y divide-light-surface-container-high"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Content Quality, Link Checker & GSC Panel -->
+        <div id="panel-quality" class="admin-panel hidden flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Content Quality, Link Freshness &amp; Search Console</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Monitor thin pages, duplicate metadata, dead invite links, and Search Console CTR opportunities.</p>
+            </div>
+            <button id="run-link-sweep-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span>Run Link Freshness Sweep</span>
+            </button>
+          </div>
+
+          <div id="sweep-result-banner" class="hidden p-gutter-md rounded-md bg-light-secondary-container text-light-on-secondary-container font-body text-body-md"></div>
+
+          <div id="quality-summary-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md"></div>
+
+          <div id="quality-details-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md"></div>
+
+          <section class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-title-lg text-light-on-surface">Import Google Search Console Metrics</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Paste CSV lines (<code>urlPath,impressions,clicks,avgPosition</code>) to update Search Console performance and detect low-CTR optimization candidates.</p>
+            <textarea id="gsc-import-csv" rows="4" placeholder="/india/,1200,18,6.4&#10;/whatsapp-groups/,850,42,4.1" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm focus:border-light-primary focus:ring-0"></textarea>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span id="gsc-import-status" class="font-body text-body-sm text-light-primary"></span>
+              <button id="gsc-import-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Import GSC Metrics</button>
+            </div>
+          </section>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Listing Modal -->
+  <div id="crud-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="crud-modal-title">
+    <div class="w-full max-w-2xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="crud-modal-title" class="font-headline text-title-lg text-light-on-surface">Add Listing</h3>
+        <button id="close-crud-modal" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div id="crud-error" class="hidden p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+
+      <form id="crud-form" class="flex flex-col gap-gutter-md">
+        <input type="hidden" id="crud-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-title" class="font-label text-label-md text-light-on-surface">Community Name</label>
+            <input id="crud-title" type="text" required minlength="3" maxlength="120" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-url" class="font-label text-label-md text-light-on-surface">Invite URL (HTTPS)</label>
+            <input id="crud-url" type="url" required class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-platform" class="font-label text-label-md text-light-on-surface">Platform</label>
+            <select id="crud-platform" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Arattai">Arattai</option>
+              <option value="Telegram">Telegram</option>
+              <option value="Discord">Discord</option>
+              <option value="Signal">Signal</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Slack">Slack</option>
+              <option value="Reddit">Reddit</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-type" class="font-label text-label-md text-light-on-surface">Type</label>
+            <select id="crud-type" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="Group">Group</option>
+              <option value="Channel">Channel</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-category" class="font-label text-label-md text-light-on-surface">Category</label>
+            <select id="crud-category" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="Jobs & Hiring">Jobs &amp; Hiring</option>
+              <option value="Tech & Dev">Tech &amp; Dev</option>
+              <option value="Education & Study">Education &amp; Study</option>
+              <option value="Finance & Business">Finance &amp; Business</option>
+              <option value="Deals & Shopping">Deals &amp; Shopping</option>
+              <option value="News & Local">News &amp; Local</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-country" class="font-label text-label-md text-light-on-surface">Country</label>
+            <input id="crud-country" type="text" required maxlength="60" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-language" class="font-label text-label-md text-light-on-surface">Language</label>
+            <input id="crud-language" type="text" required maxlength="40" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-status" class="font-label text-label-md text-light-on-surface">Status</label>
+            <select id="crud-status" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="rejected">Rejected</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-state" class="font-label text-label-md text-light-on-surface">State / Region (Optional)</label>
+            <input id="crud-state" type="text" maxlength="60" placeholder="e.g. Tamil Nadu, Karnataka" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="crud-city" class="font-label text-label-md text-light-on-surface">City / District (Optional)</label>
+            <input id="crud-city" type="text" maxlength="60" placeholder="e.g. Chennai, Coimbatore, Madurai" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="crud-description" class="font-label text-label-md text-light-on-surface">Description</label>
+          <textarea id="crud-description" rows="3" required minlength="10" maxlength="500" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0"></textarea>
+        </div>
+
+        <details class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <summary class="cursor-pointer font-label text-label-md text-light-on-surface">SEO &amp; Indexation Overrides (Optional)</summary>
+          <div class="mt-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <label for="crud-seo-title" class="font-label text-label-md text-light-on-surface">SEO Title</label>
+                <input id="crud-seo-title" type="text" maxlength="160" placeholder="Auto-generated if left blank" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="crud-index-status" class="font-label text-label-md text-light-on-surface">Robots Indexation</label>
+                <select id="crud-index-status" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0">
+                  <option value="index">index</option>
+                  <option value="noindex">noindex</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="crud-seo-description" class="font-label text-label-md text-light-on-surface">Meta Description</label>
+              <textarea id="crud-seo-description" rows="2" maxlength="200" placeholder="Auto-generated from description if left blank" class="rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-0"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+            <input id="crud-verified" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            <span class="font-label text-label-md text-light-on-surface">Verified Badge</span>
+          </label>
+          <label id="crud-clear-reports-wrap" class="hidden items-center gap-gutter-sm cursor-pointer">
+            <input id="crud-clear-reports" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            <span class="font-label text-label-md text-light-on-surface">Resolve &amp; clear open flags</span>
+          </label>
+        </div>
+
+        <div id="crud-reports-panel" class="hidden flex-col gap-gutter-xs p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+          <span class="font-label text-label-md text-light-on-surface">Recent Flag Reports</span>
+          <ul id="crud-reports-list" class="font-body text-body-sm text-light-on-surface-variant space-y-1"></ul>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="cancel-crud-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancel</button>
+          <button id="save-crud-btn" type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Save Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <h3 id="delete-modal-title" class="font-headline text-title-lg text-light-on-surface">Delete Listing</h3>
+      <p id="delete-modal-text" class="font-body text-body-md text-light-on-surface-variant">Are you sure you want to permanently delete this listing?</p>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button id="cancel-delete-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-lg text-light-on-surface">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-error text-light-on-error font-label text-label-lg hover:opacity-90">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEO Page Create / Edit Modal -->
+  <div id="seo-page-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="seo-page-modal-title">
+    <div class="w-full max-w-2xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="seo-page-modal-title" class="font-headline text-title-lg text-light-on-surface">SEO Landing Page</h3>
+        <button id="close-seo-page-modal" type="button" aria-label="Close modal" class="w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div id="seo-page-error" class="hidden p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+      <form id="seo-page-form" class="flex flex-col gap-gutter-sm">
+        <input type="hidden" id="seo-page-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sp-slug" class="font-label text-label-md">Slug Path</label>
+            <input id="sp-slug" type="text" required placeholder="/india/tamil/jobs/" class="rounded border border-light-outline-variant font-mono text-mono-sm">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sp-type" class="font-label text-label-md">Page Type</label>
+            <select id="sp-type" class="rounded border border-light-outline-variant font-body text-body-md">
+              <option value="country">country</option>
+              <option value="state">state</option>
+              <option value="city">city</option>
+              <option value="language">language</option>
+              <option value="category">category</option>
+              <option value="platform">platform</option>
+              <option value="intent">intent</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
+          <input id="sp-country" type="text" placeholder="Country (optional)" class="rounded border border-light-outline-variant font-body text-body-sm">
+          <input id="sp-state" type="text" placeholder="State (optional)" class="rounded border border-light-outline-variant font-body text-body-sm">
+          <input id="sp-city" type="text" placeholder="City (optional)" class="rounded border border-light-outline-variant font-body text-body-sm">
+          <input id="sp-language" type="text" placeholder="Language (optional)" class="rounded border border-light-outline-variant font-body text-body-sm">
+          <input id="sp-category" type="text" placeholder="Category (optional)" class="rounded border border-light-outline-variant font-body text-body-sm">
+          <input id="sp-platform" type="text" placeholder="Platform (optional)" class="rounded border border-light-outline-variant font-body text-body-sm">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sp-primary-kw" class="font-label text-label-md">Primary Keyword</label>
+            <input id="sp-primary-kw" type="text" required class="rounded border border-light-outline-variant font-body text-body-md">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sp-secondary-kw" class="font-label text-label-md">Secondary Keywords</label>
+            <input id="sp-secondary-kw" type="text" class="rounded border border-light-outline-variant font-body text-body-md">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+          <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+            <label for="sp-h1" class="font-label text-label-md">H1 Heading</label>
+            <input id="sp-h1" type="text" required class="rounded border border-light-outline-variant font-body text-body-md">
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sp-threshold" class="font-label text-label-md">Min Links</label>
+              <input id="sp-threshold" type="number" min="1" value="3" class="rounded border border-light-outline-variant font-body text-body-md">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sp-index" class="font-label text-label-md">Index</label>
+              <select id="sp-index" class="rounded border border-light-outline-variant font-body text-body-md">
+                <option value="auto">auto</option>
+                <option value="index">index</option>
+                <option value="noindex">noindex</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sp-title" class="font-label text-label-md">SEO Title</label>
+          <input id="sp-title" type="text" required class="rounded border border-light-outline-variant font-body text-body-md">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sp-meta" class="font-label text-label-md">Meta Description</label>
+          <textarea id="sp-meta" rows="2" required class="rounded border border-light-outline-variant font-body text-body-md"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sp-geo-answer" class="font-label text-label-md">GEO Quick Answer (40–60 words for AI Search)</label>
+          <textarea id="sp-geo-answer" rows="2" placeholder="Direct summary answering what this community hub covers and who should join..." class="rounded border border-light-outline-variant font-body text-body-md"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sp-intro" class="font-label text-label-md">Intro Copy</label>
+          <textarea id="sp-intro" rows="3" class="rounded border border-light-outline-variant font-body text-body-md"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+          <button id="sp-generate-draft-btn" type="button" class="hidden px-gutter-md py-gutter-sm rounded border border-light-primary text-light-primary font-label text-label-md hover:bg-light-secondary-container">Generate Data-Grounded Draft</button>
+          <div class="flex items-center gap-gutter-sm ml-auto">
+            <button id="cancel-seo-page-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-label text-label-md">Cancel</button>
+            <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Save SEO Page</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Editorial Article Modal -->
+  <div id="article-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
+    <div class="w-full max-w-2xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="article-modal-title" class="font-headline text-title-lg text-light-on-surface">Editorial Guide</h3>
+        <button id="close-article-modal" type="button" aria-label="Close modal" class="w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div id="article-error" class="hidden p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+      <form id="article-form" class="flex flex-col gap-gutter-sm">
+        <input type="hidden" id="art-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="art-title" class="font-label text-label-md">Title</label>
+            <input id="art-title" type="text" required class="rounded border border-light-outline-variant font-body text-body-md">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="art-slug" class="font-label text-label-md">Slug</label>
+            <input id="art-slug" type="text" placeholder="auto-from-title" class="rounded border border-light-outline-variant font-mono text-mono-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+          <input id="art-category" type="text" value="Guides" placeholder="Category" class="rounded border border-light-outline-variant font-body text-body-md">
+          <input id="art-author" type="text" value="Editorial Team" placeholder="Author" class="rounded border border-light-outline-variant font-body text-body-md">
+          <select id="art-status" class="rounded border border-light-outline-variant font-body text-body-md">
+            <option value="draft">draft</option>
+            <option value="published">published</option>
+            <option value="archived">archived</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="art-excerpt" class="font-label text-label-md">Excerpt / Meta Description</label>
+          <textarea id="art-excerpt" rows="2" required class="rounded border border-light-outline-variant font-body text-body-md"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="art-geo-answer" class="font-label text-label-md">GEO Quick Answer (40–60 words for AI Search)</label>
+          <textarea id="art-geo-answer" rows="2" placeholder="Direct answer block rendered at top of guide..." class="rounded border border-light-outline-variant font-body text-body-md"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="art-body" class="font-label text-label-md">Markdown Content</label>
+          <textarea id="art-body" rows="8" required class="rounded border border-light-outline-variant font-mono text-mono-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="cancel-article-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-label text-label-md">Cancel</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Save Guide</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+  <script src="/admin-seo.js"></script>
+</body>
+</html>

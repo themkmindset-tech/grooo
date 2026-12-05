@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join Group Link — Verified WhatsApp Groups &amp; Channels Directory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+          </span>
+          <span class="font-headline text-title-lg">Join Group Link</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#directory" id="nav-browse-all" class="font-label text-label-lg text-light-primary">Browse Directory</a>
+          <a href="#directory" id="nav-channels" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">Channels</a>
+          <a href="/guides/" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">Guides</a>
+          <a href="#safety" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">Safety Guide</a>
+          <a href="/admin" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change">Admin Panel</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="/admin" class="md:hidden inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+            Admin
+          </a>
+          <button id="open-submit-modal" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_link</span>
+            <span>Submit Link</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="top" class="flex-1">
+
+      <!-- Hero & Search -->
+      <section class="bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-low to-light-secondary-container border-b border-light-outline-variant py-section">
+        <div class="max-w-[1280px] mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              Find active social groups &amp; channels worldwide
+            </h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              Browse verified and freshly checked invite links across WhatsApp, Arattai, Telegram, Discord, Signal, Facebook Groups, Slack, and Reddit. No account required to join or submit.
+            </p>
+
+            <form id="directory-search-form" role="search" class="flex items-center gap-gutter-sm p-gutter-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant focus-within:border-light-primary transition-colors duration-state-change ease-state-change max-w-2xl">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant pl-gutter-sm" aria-hidden="true">search</span>
+              <input id="search-input-01" type="search" aria-label="Search social groups and channels" placeholder="Search WhatsApp, Arattai, Telegram, Discord, or topic..." class="flex-1 border-0 bg-transparent text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:ring-0 py-gutter-sm">
+              <button type="submit" aria-label="Submit search" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary transition-colors duration-state-change ease-state-change">
+                <span>Search</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Directory Trust Summary -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-gutter-md">
+            <article class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-gradient-to-b from-light-surface-container-lowest to-light-surface-container-low border border-light-outline-variant">
+              <header>
+                <h2 id="stat-active-links" class="font-headline text-headline-md text-light-primary tabular-nums">--</h2>
+                <p class="font-label text-label-md text-light-on-surface">Active Links</p>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Dead &amp; revoked links reviewed promptly.</p>
+            </article>
+
+            <article class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-gradient-to-b from-light-surface-container-lowest to-light-surface-container-low border border-light-outline-variant">
+              <header>
+                <h2 class="font-headline text-headline-md text-light-primary tabular-nums">12h</h2>
+                <p class="font-label text-label-md text-light-on-surface">Review Window</p>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Anti-spam screening on verified listings.</p>
+            </article>
+
+            <article class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-gradient-to-b from-light-surface-container-lowest to-light-surface-container-low border border-light-outline-variant">
+              <header>
+                <h2 id="stat-countries" class="font-headline text-headline-md text-light-primary tabular-nums">--</h2>
+                <p class="font-label text-label-md text-light-on-surface">Countries</p>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">India, US, UK, UAE &amp; global regions.</p>
+            </article>
+
+            <article class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-gradient-to-b from-light-surface-container-lowest to-light-surface-container-low border border-light-outline-variant">
+              <header>
+                <h2 id="stat-platforms" class="font-headline text-headline-md text-light-primary tabular-nums">--</h2>
+                <p class="font-label text-label-md text-light-on-surface">Social Platforms</p>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">WhatsApp, Arattai, Telegram, Discord &amp; more.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Directory Filter & Feed -->
+      <section id="directory" class="max-w-[1280px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Filter Controls Bar -->
+        <div class="flex flex-col gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <!-- Type Switcher -->
+            <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant" role="tablist" aria-label="Listing type">
+              <button type="button" role="tab" aria-selected="true" data-type-filter="all" class="type-tab px-gutter-md py-gutter-xs rounded-sm bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span>All Listings</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-type-filter="Group" class="type-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span>Groups</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-type-filter="Channel" class="type-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span>Channels</span>
+              </button>
+            </div>
+
+            <!-- Platform, Country, Language & Verified Filters -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <select id="platform-filter" aria-label="Filter by platform" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs pl-gutter-md pr-8 focus:border-light-primary focus:ring-0">
+                <option value="all">All Platforms</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Arattai">Arattai</option>
+                <option value="Telegram">Telegram</option>
+                <option value="Discord">Discord</option>
+                <option value="Signal">Signal</option>
+                <option value="Facebook">Facebook Groups</option>
+                <option value="Slack">Slack</option>
+                <option value="Reddit">Reddit</option>
+              </select>
+
+              <select id="country-filter" aria-label="Filter by country" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs pl-gutter-md pr-8 focus:border-light-primary focus:ring-0">
+                <option value="all">All Countries</option>
+                <option value="Global">Global</option>
+                <option value="India">India</option>
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Pakistan">Pakistan</option>
+                <option value="UAE">UAE</option>
+                <option value="South Africa">South Africa</option>
+                <option value="Sri Lanka">Sri Lanka</option>
+              </select>
+
+              <select id="language-filter" aria-label="Filter by language" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs pl-gutter-md pr-8 focus:border-light-primary focus:ring-0">
+                <option value="all">All Languages</option>
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Urdu">Urdu</option>
+                <option value="Arabic">Arabic</option>
+                <option value="Tamil">Tamil</option>
+              </select>
+
+              <label class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer">
+                <input id="verified-only" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                <span class="font-label text-label-md text-light-on-surface">Verified only</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Category filters">
+            <button data-category="all" type="button" aria-pressed="true" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span>All Categories</span>
+            </button>
+            <button data-category="Jobs & Hiring" type="button" aria-pressed="false" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span>Jobs &amp; Hiring</span>
+            </button>
+            <button data-category="Tech & Dev" type="button" aria-pressed="false" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span>Tech &amp; Dev</span>
+            </button>
+            <button data-category="Education & Study" type="button" aria-pressed="false" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span>Education &amp; Study</span>
+            </button>
+            <button data-category="Finance & Business" type="button" aria-pressed="false" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span>Finance &amp; Business</span>
+            </button>
+            <button data-category="Deals & Shopping" type="button" aria-pressed="false" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span>Deals &amp; Shopping</span>
+            </button>
+            <button data-category="News & Local" type="button" aria-pressed="false" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span>News &amp; Local</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">
+            Active Communities
+          </h2>
+          <span id="results-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            Loading listings...
+          </span>
+        </div>
+
+        <!-- Directory Cards Grid -->
+        <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- SSR_CARDS_PLACEHOLDER -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center text-center gap-gutter-sm p-section rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">search_off</span>
+          <h3 class="font-headline text-title-lg text-light-on-surface">No matching groups or channels</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-md">
+            Try clearing one of your country, language, or category filters to see more active communities.
+          </p>
+          <button id="reset-filters-btn" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+            <span>Reset All Filters</span>
+          </button>
+        </div>
+
+        <!-- SEO Hub Internal Links -->
+        <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface">Popular Directory Hubs:</span>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <!-- SSR_HUBS_PLACEHOLDER -->
+            <a href="/guides/" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:border-light-primary font-label text-label-md">Safety &amp; Privacy Guides</a>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Privacy & Safety Banner -->
+      <section id="safety" class="max-w-[1280px] mx-auto px-page-margin pb-section">
+        <div role="region" aria-label="Privacy and safety notice" class="flex items-start gap-gutter-md p-gutter-md rounded-md bg-warning-container text-on-warning-container border border-warning/20">
+          <span class="material-symbols-outlined text-[22px] text-warning shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
+          <div class="flex-1 flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-md text-on-warning-container">Privacy &amp; Safety Reminder</h3>
+            <p class="font-body text-body-md text-on-warning-container">
+              Public WhatsApp and Arattai groups can expose your phone number or profile to members, whereas Channels, Telegram, and Discord servers let you hide your number. Never share OTPs, banking details, or personal documents in public communities, and use a secondary number when joining unfamiliar groups.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-gutter-xl">
+      <div class="max-w-[1280px] mx-auto px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-title-md text-light-on-surface">Join Group Link</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant">
+            Global social link directory for WhatsApp, Arattai, Telegram, Discord, Signal &amp; more.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#directory" id="footer-groups" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Browse Groups</a>
+          <a href="#directory" id="footer-channels" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Browse Channels</a>
+          <a href="/guides/" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Guides</a>
+          <a href="#safety" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Safety Rules</a>
+          <a href="/admin" class="font-label text-label-md text-light-primary hover:underline">Admin Panel</a>
+          <span id="footer-last-sweep" class="font-mono text-mono-sm text-light-on-surface-variant">Last sweep: --</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Join Safety Preview Modal -->
+  <div id="join-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="join-modal-title">
+    <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <span id="join-modal-badge" class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Group</span>
+          <h3 id="join-modal-title" class="font-headline text-title-lg text-light-on-surface">Community Name</h3>
+        </div>
+        <button id="close-join-modal" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <p id="join-modal-desc" class="font-body text-body-md text-light-on-surface-variant"></p>
+
+      <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <span id="join-modal-url" class="font-mono text-mono-sm text-light-on-surface truncate">https://chat.whatsapp.com/...</span>
+        <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">verified_user</span>
+      </div>
+
+      <div id="join-modal-privacy" class="p-gutter-sm rounded bg-warning-container text-on-warning-container font-body text-body-sm">
+        Joining a public Group shares your phone number with other members. Never share OTPs or financial details.
+      </div>
+
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+        <button id="cancel-join-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+          <span>Cancel</span>
+        </button>
+        <a id="confirm-join-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
+          <span id="confirm-join-text">Continue to Platform</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Submit Link Modal -->
+  <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+    <div class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h3 id="submit-modal-title" class="font-headline text-title-lg text-light-on-surface">Submit a Social Group or Channel</h3>
+        <button id="close-submit-modal" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant">
+        No login required. Paste an invite link from <span class="font-mono text-mono-sm">WhatsApp</span>, <span class="font-mono text-mono-sm">Arattai</span>, <span class="font-mono text-mono-sm">Telegram</span>, <span class="font-mono text-mono-sm">Discord</span>, <span class="font-mono text-mono-sm">Signal</span>, or other social platforms.
+      </p>
+
+      <div id="submit-error" class="hidden p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+
+      <form id="submit-link-form" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sub-url" class="font-label text-label-md text-light-on-surface">Invite URL (HTTPS)</label>
+          <input id="sub-url" type="url" required placeholder="https://chat.whatsapp.com/... or https://arattai.in/..." class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sub-name" class="font-label text-label-md text-light-on-surface">Community Name</label>
+            <input id="sub-name" type="text" required minlength="3" maxlength="120" placeholder="e.g. Frontend Devs Daily" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sub-cat" class="font-label text-label-md text-light-on-surface">Category</label>
+            <select id="sub-cat" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="Jobs & Hiring">Jobs &amp; Hiring</option>
+              <option value="Tech & Dev">Tech &amp; Dev</option>
+              <option value="Education & Study">Education &amp; Study</option>
+              <option value="Finance & Business">Finance &amp; Business</option>
+              <option value="Deals & Shopping">Deals &amp; Shopping</option>
+              <option value="News & Local">News &amp; Local</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sub-platform" class="font-label text-label-md text-light-on-surface">Platform</label>
+            <select id="sub-platform" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Arattai">Arattai</option>
+              <option value="Telegram">Telegram</option>
+              <option value="Discord">Discord</option>
+              <option value="Signal">Signal</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Slack">Slack</option>
+              <option value="Reddit">Reddit</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sub-type" class="font-label text-label-md text-light-on-surface">Listing Type</label>
+            <select id="sub-type" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="Group">Group</option>
+              <option value="Channel">Channel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sub-country" class="font-label text-label-md text-light-on-surface">Country / Region</label>
+            <input id="sub-country" type="text" required value="Global" maxlength="60" placeholder="e.g. India, United States, Global" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sub-language" class="font-label text-label-md text-light-on-surface">Primary Language</label>
+            <input id="sub-language" type="text" required value="English" maxlength="40" placeholder="e.g. English, Hindi, Tamil" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sub-desc" class="font-label text-label-md text-light-on-surface">Short Description</label>
+          <textarea id="sub-desc" rows="3" required minlength="10" maxlength="500" placeholder="Describe topics, posting frequency, and community rules..." class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="cancel-submit-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+            <span>Cancel</span>
+          </button>
+          <button id="submit-form-btn" type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60">
+            <span>Submit for Review</span>
+          </button>
+        </div>
+      </form>
+      <div id="submit-success" class="hidden p-gutter-md rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-md">
+        Link queued for verification! Active links appear in the directory once checked by an admin.
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
