@@ -1936,7 +1936,7 @@ function createApp(config) {
     return sendError(res, 404, 'NOT_FOUND', 'API endpoint not found.');
   }
 
-  const server = http.createServer(async (req, res) => {
+  async function requestHandler(req, res) {
     const requestId = crypto.randomUUID();
     const start = Date.now();
     applySecurityHeaders(req, res);
@@ -1977,7 +1977,9 @@ function createApp(config) {
         durationMs: Date.now() - start
       });
     }
-  });
+  }
+
+  const server = http.createServer(requestHandler);
 
   server.requestTimeout = 30_000;
   server.headersTimeout = 15_000;
@@ -2001,7 +2003,7 @@ function createApp(config) {
     });
   }
 
-  return { server, db, close };
+  return { server, requestHandler, db, close };
 }
 
 module.exports = { createApp };

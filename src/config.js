@@ -51,23 +51,29 @@ function loadConfig(overrides = {}) {
   const rootDir = overrides.rootDir || path.resolve(__dirname, '..');
   loadEnvFile(path.join(rootDir, '.env'));
 
+  const isVercel = Boolean(process.env.VERCEL);
   const nodeEnv = overrides.nodeEnv || process.env.NODE_ENV || 'development';
   const port = Number(overrides.port ?? process.env.PORT ?? 3000);
   const host = overrides.host || process.env.HOST || '127.0.0.1';
-  const dbPath = overrides.dbPath || process.env.DB_PATH || path.join(rootDir, 'data', 'directory.db');
+  const defaultDbPath = isVercel ? '/tmp/directory.db' : path.join(rootDir, 'data', 'directory.db');
+  const dbPath = overrides.dbPath || process.env.DB_PATH || defaultDbPath;
+
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '';
+  const defaultBaseUrl = vercelHost ? `https://${vercelHost}` : '';
 
   return {
     rootDir,
+    isVercel,
     nodeEnv,
     port,
     host,
     dbPath,
     sessionSecret: overrides.sessionSecret || resolveSessionSecret(rootDir, nodeEnv),
     sessionTtlMs: 1000 * 60 * 60 * 12, // 12 hours
-    cookieSecure: String(overrides.cookieSecure ?? process.env.COOKIE_SECURE ?? 'false') === 'true',
-    trustProxy: String(overrides.trustProxy ?? process.env.TRUST_PROXY ?? 'false') === 'true',
+    cookieSecure: String(overrides.cookieSecure ?? process.env.COOKIE_SECURE ?? (isVercel ? 'true' : 'false')) === 'true',
+    trustProxy: String(overrides.trustProxy ?? process.env.TRUST_PROXY ?? (isVercel ? 'true' : 'false')) === 'true',
     corsOrigin: overrides.corsOrigin || process.env.CORS_ORIGIN || '',
-    publicBaseUrl: (overrides.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? '').replace(/\/+$/, ''),
+    publicBaseUrl: (overrides.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? defaultBaseUrl).replace(/\/+$/, ''),
     adminUsername: overrides.adminUsername ?? process.env.ADMIN_USERNAME ?? '',
     adminPassword: overrides.adminPassword ?? process.env.ADMIN_PASSWORD ?? '',
     maxBodyBytes: 64 * 1024 // 64 KB
