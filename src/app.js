@@ -60,6 +60,7 @@ const {
   renderGroupDetailPageHtml,
   renderGuidesIndexHtml,
   renderGuideDetailPageHtml,
+  renderTrustPageHtml,
   renderNotFoundHtml
 } = require('./ssr');
 const { runLinkSweep } = require('./link-checker');
@@ -661,6 +662,33 @@ function createApp(config) {
       return true;
     }
 
+    // Trust & Policy Pages (/about/, /privacy-policy/, /terms/, /disclaimer/)
+    const trustRoutes = {
+      '/about': 'about',
+      '/about/': 'about',
+      '/privacy-policy': 'privacy-policy',
+      '/privacy-policy/': 'privacy-policy',
+      '/terms': 'terms',
+      '/terms/': 'terms',
+      '/disclaimer': 'disclaimer',
+      '/disclaimer/': 'disclaimer'
+    };
+    if (trustRoutes[pathname]) {
+      if (!pathname.endsWith('/')) {
+        res.writeHead(301, { Location: `${baseUrl}${pathname}/` });
+        res.end();
+        return true;
+      }
+      const html = renderTrustPageHtml({ baseUrl, pageKey: trustRoutes[pathname] });
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': Buffer.byteLength(html),
+        'Cache-Control': PUBLIC_HTML_CACHE
+      });
+      res.end(html);
+      return true;
+    }
+
     // Editorial Guides Index & Detail Pages (/guides/, /guides/<slug>/)
     if (pathname === '/guides' || pathname === '/guides/') {
       if (pathname === '/guides') {
@@ -713,14 +741,23 @@ function createApp(config) {
         return true;
       }
       const relatedArticles = db
-        .prepare("SELECT * FROM articles WHERE status = 'published' AND id != ? ORDER BY published_at DESC LIMIT 2")
+        .prepare("SELECT * FROM articles WHERE status = 'published' AND id != ? ORDER BY published_at DESC, id DESC LIMIT 6")
         .all(article.id);
+      const relatedListings = db
+        .prepare("SELECT * FROM listings WHERE status = 'active' ORDER BY verified DESC, bump_score DESC, join_clicks DESC, id ASC LIMIT 4")
+        .all();
+      const totalStats = db
+        .prepare("SELECT COUNT(*) AS totalActive, COUNT(DISTINCT country) AS totalCountries FROM listings WHERE status = 'active'")
+        .get();
       const relatedPages = getRelatedSeoPages(db, '/guides/');
       const html = renderGuideDetailPageHtml({
         baseUrl,
         article,
         relatedArticles,
         relatedPages,
+        relatedListings,
+        formatRelativeTime,
+        totalStats,
         adsense: {
           clientId: config.adsenseClient,
           slotTop: config.adsenseSlotTop,
@@ -1133,7 +1170,7 @@ function createApp(config) {
       const finalCreated = db.prepare('SELECT * FROM listings WHERE id = ?').get(created.id);
       const baseUrl = resolveBaseUrl(req, config) || '';
       const referralUrl = `${baseUrl}/r/${finalCreated.id}`;
-      const badgeSnippet = `Featured on JoinGroupLinks.in — Verified Community: ${referralUrl}`;
+      const badgeSnippet = `Featured on JoinGroupLinks.com — Verified Community: ${referralUrl}`;
       writeAuditLog('public', 'SUBMIT_LISTING', 'listing', finalCreated.id, {
         title: finalCreated.title,
         platform: finalCreated.platform,
@@ -1148,7 +1185,7 @@ function createApp(config) {
           screening: { riskLevel: screening.riskLevel, qualityScore: screening.qualityScore },
           growthLoop: {
             referralUrl,
-            whatsappShareUrl: `https://wa.me/?text=${encodeURIComponent(`Join our ${finalCreated.title} (${finalCreated.platform} ${finalCreated.type}) on JoinGroupLinks.in: ${referralUrl}`)}`,
+            whatsappShareUrl: `https://wa.me/?text=${encodeURIComponent(`Join our ${finalCreated.title} (${finalCreated.platform} ${finalCreated.type}) on JoinGroupLinks.com: ${referralUrl}`)}`,
             badgeSnippet
           },
           message: 'Group link published! Your community is now live in the directory. Share your referral link below to boost its rank.'

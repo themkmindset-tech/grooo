@@ -1,6 +1,6 @@
 'use strict';
 
-const { formatPostedWeeksAgo } = require('../public/catalog-data');
+const { formatPostedWeeksAgo, renderFloatingChannelsDockHtml } = require('../public/catalog-data');
 
 function slugify(input) {
   const raw = String(input || '')
@@ -534,7 +534,7 @@ const INITIAL_SEO_PAGES = [
     faq_json: JSON.stringify([
       {
         q: 'தமிழ்நாடு வாட்ஸ்அப் குழுக்களில் இணைவது இலவசமா?',
-        a: 'ஆம். JoinGroupLinks.in தளத்தில் பட்டியலிடப்பட்டுள்ள பொது அழைப்பு இணைப்புகளில் கணக்கு இல்லாமல் இலவசமாக இணையலாம்.'
+        a: 'ஆம். JoinGroupLinks.com தளத்தில் பட்டியலிடப்பட்டுள்ள பொது அழைப்பு இணைப்புகளில் கணக்கு இல்லாமல் இலவசமாக இணையலாம்.'
       },
       {
         q: 'TNPSC மற்றும் வேலைவாய்ப்பு தகவல்களுக்கு வாட்ஸ்அப் குழு அல்லது சேனல் எது சிறந்தது?',
@@ -1025,6 +1025,7 @@ function injectHomepageSeoHtml(html, { baseUrl, isFiltered, stats, listings = []
       .join('\n            ');
     out = out.replace('<!-- SSR_HUBS_PLACEHOLDER -->', hubLinksHtml);
   }
+  out = out.replace('<!-- SSR_FLOAT_CHANNELS_PLACEHOLDER -->', renderFloatingChannelsDockHtml());
   return out;
 }
 
@@ -1120,11 +1121,11 @@ Admins of active, moderated groups can submit an HTTPS invite link directly from
     excerpt: 'Discover how to evaluate Indian WhatsApp directories, search by niche, verify invite links, and join active communities safely.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'To find active WhatsApp groups in India safely, browse a moderated directory like JoinGroupLinks.in by category, state, or language, inspect the group rules and description before opening the invitation, verify the official chat.whatsapp.com hostname, and never share OTPs or payments with unknown admins.',
+    geo_answer: 'To find active WhatsApp groups in India safely, browse a moderated directory like JoinGroupLinks.com by category, state, or language, inspect the group rules and description before opening the invitation, verify the official chat.whatsapp.com hostname, and never share OTPs or payments with unknown admins.',
     faq_json: JSON.stringify([
       {
         q: 'How can I find WhatsApp groups in India?',
-        a: 'You can discover groups through moderated online directories such as JoinGroupLinks.in, recommendations from friends, and verified community listings organised by category and language.'
+        a: 'You can discover groups through moderated online directories such as JoinGroupLinks.com, recommendations from friends, and verified community listings organised by category and language.'
       },
       {
         q: 'Are WhatsApp group links free?',
@@ -1196,7 +1197,7 @@ Only open invitation links from official domains such as \`chat.whatsapp.com\`. 
 
 ## Conclusion
 
-Choosing well-moderated WhatsApp groups helps students, job seekers, developers, and business owners collaborate effectively across India. Browse active categories on [JoinGroupLinks.in](/whatsapp-groups/) and participate responsibly.`
+Choosing well-moderated WhatsApp groups helps students, job seekers, developers, and business owners collaborate effectively across India. Browse active categories on [JoinGroupLinks.com](/whatsapp-groups/) and participate responsibly.`
   },
   {
     slug: 'whatsapp-groups-for-students',
@@ -1399,7 +1400,7 @@ Invitation links let users join public or semi-private WhatsApp groups without a
 
 ## Steps to Join a WhatsApp Group via Invite Link
 
-1. **Find a verified listing:** Choose an active community from a moderated directory such as [JoinGroupLinks.in](/).
+1. **Find a verified listing:** Choose an active community from a moderated directory such as [JoinGroupLinks.com](/).
 2. **Review group details:** Read the community title, language, location, and rules summary before opening the external link.
 3. **Open the official link:** Tap the invite link on Android, iPhone, or desktop—official group invites resolve via \`chat.whatsapp.com\`.
 4. **Confirm Join:** Review the displayed group name inside WhatsApp and tap **Join Group** (or **Request to Join** when approval is active).
@@ -1412,7 +1413,7 @@ Invitation links let users join public or semi-private WhatsApp groups without a
 - The community was closed or archived.
 - An older forward clipped part of the URL.
 
-If an invite fails on JoinGroupLinks.in, click **Report Dead Link** on the community page so moderators can review or replace it.
+If an invite fails on JoinGroupLinks.com, click **Report Dead Link** on the community page so moderators can review or replace it.
 
 ## Stay Protected
 
@@ -1514,7 +1515,7 @@ Public online communities make networking and learning faster, yet unfamiliar gr
 - Crypto or stock tips promising guaranteed daily returns.
 - Impersonation of banks, telecom providers, or courier companies demanding urgent KYC clicks.
 
-Read our full [Channel vs Group Privacy Guide](/guides/whatsapp-channels-vs-groups-privacy-guide/) or report unsafe listings directly on JoinGroupLinks.in.`
+Read our full [Channel vs Group Privacy Guide](/guides/whatsapp-channels-vs-groups-privacy-guide/) or report unsafe listings directly on JoinGroupLinks.com.`
   },
   {
     slug: 'whatsapp-groups-for-coding-programming',
@@ -1635,7 +1636,7 @@ Browse active regional directories directly:
     excerpt: 'A practical 7-step playbook for admins to build an engaged, spam-free WhatsApp community and list it ethically in public directories.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'Grow a healthy WhatsApp community by narrowing to one clear niche, publishing concise onboarding rules, enforcing active anti-spam moderation, posting consistent high-value discussions, and submitting your verified HTTPS invite link to reputable directories like JoinGroupLinks.in instead of spamming unrelated chats.',
+    geo_answer: 'Grow a healthy WhatsApp community by narrowing to one clear niche, publishing concise onboarding rules, enforcing active anti-spam moderation, posting consistent high-value discussions, and submitting your verified HTTPS invite link to reputable directories like JoinGroupLinks.com instead of spamming unrelated chats.',
     faq_json: JSON.stringify([
       {
         q: 'How many members should a WhatsApp group have?',
@@ -1646,7 +1647,7 @@ Browse active regional directories directly:
         a: 'Write an accurate description specifying audience, language, and rules, stay consistent with valuable posts, and submit the link to relevant directories.'
       },
       {
-        q: 'Can I list my WhatsApp group on JoinGroupLinks.in?',
+        q: 'Can I list my WhatsApp group on JoinGroupLinks.com?',
         a: 'Yes. Admins with permission to share a public invite can submit their HTTPS invite URL free from the homepage Submit Link button.'
       },
       {
@@ -1665,7 +1666,7 @@ Anyone can launch a WhatsApp group in 30 seconds, but sustaining an active, help
 3. **Share recurring value:** Weekly job digests, debugging Q&As, or curated study notes keep members returning.
 4. **Prompt genuine discussion:** Ask open questions and welcome newcomers without forcing participation.
 5. **Moderate consistently:** Remove unsolicited affiliate spam quickly and protect participant privacy.
-6. **Promote ethically:** Submit your verified community listing on [JoinGroupLinks.in](/) and share via relevant blogs or networks—never bulk-add contacts without consent.
+6. **Promote ethically:** Submit your verified community listing on [JoinGroupLinks.com](/) and share via relevant blogs or networks—never bulk-add contacts without consent.
 7. **Track community health:**
 
 | Metric | What It Indicates |
@@ -1760,7 +1761,7 @@ Regional and district groups connecting residents across Indian cities.
 
 ## Conclusion
 
-Explore moderated Telegram listings across India on [JoinGroupLinks.in](/telegram-groups/) and participate responsibly.`
+Explore moderated Telegram listings across India on [JoinGroupLinks.com](/telegram-groups/) and participate responsibly.`
   },
   {
     slug: 'telegram-groups-for-students',
@@ -1985,7 +1986,7 @@ Yes. Many Indian education hubs and SaaS brands pair an official announcement Ch
     excerpt: 'Follow a safe step-by-step workflow to discover public and private Telegram communities, verify t.me invite links, and avoid scams.',
     category: 'Telegram Groups & Channels',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'To join Telegram groups safely, discover listings via moderated directories like JoinGroupLinks.in, verify that the link uses official t.me URLs, read the group description and rules before tapping Join, enable Telegram Two-Step Verification, and hide your phone number in Privacy Settings.',
+    geo_answer: 'To join Telegram groups safely, discover listings via moderated directories like JoinGroupLinks.com, verify that the link uses official t.me URLs, read the group description and rules before tapping Join, enable Telegram Two-Step Verification, and hide your phone number in Privacy Settings.',
     faq_json: JSON.stringify([
       {
         q: 'Can I join a Telegram group without an invitation?',
@@ -2179,138 +2180,165 @@ Participating in public Telegram groups and channels is safe when your account s
 4. **Audit Active Sessions:** Regularly inspect connected devices and terminate unknown sessions.
 5. **Avoid Suspicious Links & Files:** Never open unknown APK/EXE files or sites asking for your Telegram login code.
 6. **Know Secret Chats vs Cloud Groups:** Only one-to-one Secret Chats are end-to-end encrypted—do not share passwords, OTPs, or confidential IDs inside public cloud groups.
-7. **Report Scams Immediately:** Use Telegram's in-app Report option and flag dead or malicious links in directories like [JoinGroupLinks.in](/telegram-groups/).`
+7. **Report Scams Immediately:** Use Telegram's in-app Report option and flag dead or malicious links in directories like [JoinGroupLinks.com](/telegram-groups/).`
   },
   {
     slug: 'whatsapp-group-links-2027',
     title: '10,000+ Active WhatsApp Group Links 2027 – Join Free WhatsApp Groups in India',
-    seo_title: '10,000+ WhatsApp Group Links 2027 – Active Groups India',
-    meta_description: 'Discover WhatsApp group links in 2027. Explore education, jobs, business, technology, friendship and city-wise WhatsApp communities in India.',
-    excerpt: 'Pillar guide to discovering active Indian and global WhatsApp groups across education, jobs, business, technology, states, and cities safely in 2027.',
+    seo_title: '10,000+ WhatsApp Group Links 2027 – Active Groups India | JoinGroupLinks.com',
+    meta_description: 'Discover active WhatsApp group links in 2027 on JoinGroupLinks.com. Explore education, jobs, business, technology, shopping, and Indian state & city communities safely.',
+    excerpt: 'Complete 2027 discovery guide to finding active Indian and global WhatsApp groups across education, jobs, business, technology, states, and cities safely.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'JoinGroupLinks.in is an independent social community directory helping visitors in India and worldwide discover verified WhatsApp group links by category, state, city, and language in 2027. Browse active education, jobs, business, technology, and regional groups, inspect rules before joining, and never share OTPs or payments.',
+    geo_answer: 'JoinGroupLinks.com is India and global users’ structured discovery hub for 2027 WhatsApp, Telegram, and Arattai group links across education, job updates, business networking, technology, shopping deals, friendship, and state/city communities including Tamil Nadu, Chennai, Bengaluru, Mumbai, Hyderabad, and Delhi. Always review group rules and link validity before joining, and never share OTPs, passwords, or banking details.',
     faq_json: JSON.stringify([
       {
         q: 'Where can I find active WhatsApp group links in 2027?',
-        a: 'You can browse moderated categories, states, and languages on JoinGroupLinks.in and check whether each listing invite link is active before joining.'
+        a: 'You can browse moderated categories, countries, states, and languages on JoinGroupLinks.com and check each listing status and recent verification timestamp before joining.'
       },
       {
         q: 'Are WhatsApp group links free?',
-        a: 'Many public WhatsApp group invitation links are free to join. Always review listing descriptions and avoid communities requesting suspicious upfront payments.'
+        a: 'Many public WhatsApp group invitation links listed on JoinGroupLinks.com are completely free to join without creating an account. Always review listing rules and avoid groups demanding upfront fees.'
       },
       {
         q: 'How can I find WhatsApp groups in my city?',
-        a: 'Explore our regional state and city directory hubs such as Tamil Nadu, Chennai, and India communities to find relevant local discussions.'
+        a: 'Browse our regional hubs for India, Tamil Nadu, Chennai, Coimbatore, Tiruppur, Hosur, Erode, Salem, and Namakkal, or filter the main directory by country, category, and keywords.'
       },
       {
         q: 'Can I join multiple WhatsApp groups?',
-        a: 'Yes. WhatsApp allows members to participate in multiple groups simultaneously, subject to current platform limits.'
+        a: 'Yes. WhatsApp allows members to join and participate in multiple public groups simultaneously, subject to current WhatsApp platform and group size limits.'
       },
       {
         q: 'How can I submit my WhatsApp group link?',
-        a: 'Administrators can submit public HTTPS invitation links from the homepage Submit Link form for editorial moderation and directory review.'
+        a: 'Community admins can click Submit Link on the homepage to submit public HTTPS WhatsApp, Telegram, or Arattai group and channel invite URLs across 50+ countries and 200+ categories for free.'
       },
       {
         q: 'Are all WhatsApp groups active?',
-        a: 'Not necessarily. Groups can reach participant limits, close, or have invitation links reset by admins, so always verify availability before joining.'
+        a: 'Not necessarily. Groups can fill up, become inactive, or have invitation links reset by admins. JoinGroupLinks.com tracks link health, displays how many weeks ago groups were posted, and removes expired invites.'
       }
     ]),
-    body_markdown: `## Find Active WhatsApp Groups in 2027
+    body_markdown: `Find and join active WhatsApp groups in 2027! Explore WhatsApp group links for education, jobs, business, technology, entertainment, friendship, sports, travel, shopping, and regional discussions. Discover Indian and global communities by category, country, state, city, and keyword.
 
-**Welcome to JoinGroupLinks.in**—your structured directory for discovering public WhatsApp communities across India and worldwide. Whether you want student study circles, daily IT or government job updates, founder networking, developer Q&A, or regional city discussions, explore organised categories and safety-reviewed listings in one place.
+Welcome to **JoinGroupLinks.com** (also accessible via our **joingrouplink.com** directory brand), your structured destination for discovering active WhatsApp groups, Channels, Telegram communities, and Arattai spaces across 56+ countries—with zero login required.
 
-*Disclaimer: JoinGroupLinks.in is an independent community discovery directory and is not affiliated with WhatsApp or Meta. Group availability and membership capacity can change at any time.*
+*Independent Notice: JoinGroupLinks.com is an independent community discovery directory and is not affiliated with WhatsApp, Meta Platforms Inc., Telegram, or Arattai.*
 
-## Discover WhatsApp Group Categories in 2027
+## Discover 10,000+ WhatsApp Group Links in 2027
 
-Our directory roadmap is built toward **10,000+ vetted community listings** across India and international topics (a proposed growth goal, not a claim of current live count):
+Looking for active WhatsApp groups to join? Our multi-phase 2027 directory roadmap aims to index more than **10,000+ domain-validated community links** across core topics and locations, building on our live active database:
 
-- [Education & Study WhatsApp Groups](/education-whatsapp-groups/)
-- [Government & Private Job Update Groups](/jobs-whatsapp-groups/)
-- [IT Jobs, Coding & AI Developer Groups](/tech-whatsapp-groups/)
-- [Business, Startup & MSME Networking](/business-whatsapp-groups/)
-- [WhatsApp Channels for Privacy-Safe Alerts](/whatsapp-channels/)
-- [All Active WhatsApp Groups](/whatsapp-groups/)
-- Friendship, sports, travel, shopping deals, and local city communities
+- [Education and student communities](/guides/whatsapp-groups-for-students/) ([Education Hub](/education-whatsapp-groups/))
+- [Government and private job updates](/guides/whatsapp-groups-for-job-updates-india/) ([Jobs Directory](/jobs-whatsapp-groups/))
+- [IT jobs and software developers](/guides/whatsapp-groups-for-coding-programming/) ([Tech & AI Hub](/tech-whatsapp-groups/))
+- [Business owners and entrepreneurs](/guides/whatsapp-groups-for-business-owners/) ([Business & MSME Hub](/business-whatsapp-groups/))
+- [WhatsApp Channels for privacy-safe updates](/whatsapp-channels/)
+- [Telegram Groups & Channels](/telegram-groups/) and [Arattai Communities](/arattai-groups/)
+- [All Active WhatsApp Groups](/whatsapp-groups/) and [Regional Tamil Nadu Hubs](/guides/tamil-nadu-whatsapp-groups/)
+- Friendship, sports, travel, shopping deals, and local city discussions
+
+**Note:** Group availability and participant slots can change at any time. Listings are reviewed regularly, and inclusion in a directory does not guarantee that an external group currently has open seats.
 
 ## Popular WhatsApp Group Links in India 2027
 
-India's diverse digital communities connect students, job seekers, and small business owners across states, languages, and cities.
+India has millions of WhatsApp users connecting through study groups, career alert channels, founder networks, and neighbourhood communities. Discover communities based on your state, language, or city:
 
-### Browse by Indian States & Languages
+### WhatsApp Group Links by State & Language
 
 - [India Pan-National Directory](/india/)
-- [Tamil Nadu WhatsApp Groups](/india/tamil-nadu/) & [Tamil Nadu Guide](/guides/tamil-nadu-whatsapp-groups/)
-- [Tamil Communities Hub](/india/tamil/) & [Hindi Communities Hub](/india/hindi/)
-- Kerala, Karnataka, Andhra Pradesh, Telangana, Maharashtra, Delhi, Gujarat, Rajasthan, Uttar Pradesh, West Bengal, and Punjab communities
+- [Tamil Nadu WhatsApp Groups](/india/tamil-nadu/) ([Tamil Nadu Guide](/guides/tamil-nadu-whatsapp-groups/) & [Tamil Script Hub](/ta/india/tamil-nadu/))
+- [Tamil Communities](/india/tamil/) · [Tamil Jobs Hub](/india/tamil/jobs/) · [TNPSC Study Tamil Hub](/ta/tnpsc/)
+- [Hindi Communities](/india/hindi/)
+- Also explore regional listings in our main directory for Kerala, Karnataka, Andhra Pradesh, Telangana, Maharashtra, Delhi, Gujarat, Rajasthan, Uttar Pradesh, West Bengal, and Punjab.
 
-### Popular Indian Cities
+### WhatsApp Groups by Popular Indian Cities
 
-- [Chennai WhatsApp Groups](/india/tamil-nadu/chennai/)
-- Coimbatore, Madurai, Salem, Tiruppur, Bengaluru, Hyderabad, Mumbai, Delhi, Kochi, Pune, and Kolkata communities
+- [Chennai WhatsApp Groups](/india/tamil-nadu/chennai/) & [Chennai IT Walk-ins & Tech](/india/tamil-nadu/chennai/it-jobs/)
+- [Coimbatore WhatsApp Groups](/india/tamil-nadu/coimbatore/)
+- [Tiruppur Business & Knitwear Communities](/india/tamil-nadu/tiruppur/)
+- [Hosur Industrial & SIPCOT Groups](/india/tamil-nadu/hosur/)
+- [Erode Local & Trade Groups](/india/tamil-nadu/erode/)
+- [Salem Communities](/india/tamil-nadu/salem/) · [Namakkal Communities](/india/tamil-nadu/namakkal/)
+- Plus Madurai, Bengaluru, Hyderabad, Mumbai, Delhi, Kochi, Pune, and Kolkata listings inside the [live JoinGroupLinks.com directory](/).
 
 ## Best WhatsApp Group Categories to Join in 2027
 
 ### 1. Education WhatsApp Groups
 
-Connect with school students, engineering undergraduates, and competitive exam aspirants (UPSC, SSC, NEET, JEE, GATE, TNPSC). Read our [Student Groups Guide](/guides/whatsapp-groups-for-students/).
+Connect with school students, engineering undergraduates, and competitive exam aspirants (UPSC, SSC, NEET, JEE, GATE, TNPSC). Read our full guide on [WhatsApp groups for students in India](/guides/whatsapp-groups-for-students/).
 
 ### 2. Job WhatsApp Groups
 
-Discover IT fresher drives, internships, remote openings, and recruitment alerts—always verify roles on official employer websites. See our [India Job Updates Guide](/guides/whatsapp-groups-for-job-updates-india/).
+Explore communities sharing fresher walk-ins, IT openings, internships, and exam recruitment alerts. See our [WhatsApp groups for job updates guide](/guides/whatsapp-groups-for-job-updates-india/) and always confirm vacancies on official employer portals.
 
 ### 3. Business WhatsApp Groups
 
-Network with MSME owners, SaaS founders, D2C sellers, digital marketers, and freelancers in [Business & Finance Communities](/business-whatsapp-groups/) and our [Business Owners Guide](/guides/whatsapp-groups-for-business-owners/).
+Connect with entrepreneurs, small business owners, D2C brands, freelancers, and B2B traders in our [business owners community guide](/guides/whatsapp-groups-for-business-owners/) and [Business Directory Hub](/business-whatsapp-groups/).
 
 ### 4. Technology WhatsApp Groups
 
-Discuss Java, Python, JavaScript, TypeScript, React, cloud engineering, cybersecurity, and AI in our [Coding & Programming Guide](/guides/whatsapp-groups-for-coding-programming/).
+Discover developer circles discussing Java, Python, JavaScript, TypeScript, React, cloud engineering, cybersecurity, and AI in our [coding & programming groups guide](/guides/whatsapp-groups-for-coding-programming/).
 
 ### 5. Shopping & Lifestyle Communities
 
-Compare verified gadget deals, travel itineraries, photography tips, and fitness routines responsibly.
+Compare curated product discounts, travel planning tips, fitness advice, and hobby clubs while always checking merchant authenticity before purchasing.
+
+### 6. Friendship & Regional Social Groups
+
+Meet people with shared language or city interests while respecting community rules and keeping personal contact details private.
+
+## Official JoinGroupLinks.com Broadcast Channels
+
+Stay updated whenever new active communities, regional job links, and safety advisories are published across all three messaging platforms:
+
+- [Join JoinGroupLinks.com Official WhatsApp Channel](https://whatsapp.com/channel/0029VbF6po9J3juskZduJy3X)
+- [Join JoinGroupLinks.com Official Telegram Channel](https://t.me/joingrouplinks_com)
+- [Join JoinGroupLinks.com Official Arattai Channel](https://aratt.ai/@Joingrouplinks_com)
 
 ## How to Join WhatsApp Groups Safely
 
-1. Browse your preferred category or state hub on [JoinGroupLinks.in](/).
-2. Click **View & Join Group →** on any community card to review location, language, and rules.
-3. Read the privacy and safety checklist carefully.
-4. Scroll to **Step 2** and click the verified invite button to open WhatsApp.
-5. Verify the group inside WhatsApp before tapping **Join Group**.
-6. Never share OTPs, UPI PINs, passwords, or Aadhaar/PAN documents inside any public chat.
+Joining a group cleanly takes six quick steps (see our step-by-step [WhatsApp invite link tutorial](/guides/how-to-join-whatsapp-group-link/)):
 
-For deeper protection steps, read [How to Join a WhatsApp Group Link](/guides/how-to-join-whatsapp-group-link/) and [WhatsApp Group Safety Tips](/guides/whatsapp-group-safety-tips/).
+1. Browse your preferred country, category, or keyword on [JoinGroupLinks.com](/).
+2. Click **View & Join Group** on any listing card to inspect location, language, posted age, and rules.
+3. Read the community privacy reminder carefully.
+4. Click **Join Group Now** to open the official \`chat.whatsapp.com\` invitation.
+5. Verify the group title and member summary inside WhatsApp before joining.
+6. Join only if the community matches your goal and follows safe standards.
 
-## 2027 Directory Growth Roadmap (Proposed Targets)
+Never share OTPs, UPI PINs, banking passwords, or personal identity documents in public chats. Read our complete [WhatsApp group safety tips guide](/guides/whatsapp-group-safety-tips/).
 
-| Target Metric | 2027 Goal | Focus |
+## Why Use JoinGroupLinks.com?
+
+- **200+ Trending Categories & 10-Keyword Discovery:** Filter quickly by country, platform, category, and niche keywords.
+- **50+ Countries Supported:** Explore Indian states/cities alongside US, UK, UAE, Singapore, Canada, and global groups.
+- **Freshness Transparency:** Every listing shows how many weeks ago it was posted, when it was last checked, and removes dead links automatically.
+- **Multi-Platform Directory:** Browse WhatsApp Groups, WhatsApp Channels, Telegram, Arattai, Discord, Signal, and Slack together.
+- **Zero Account Friction:** Browse, verify, and [submit your public group link](/?submit=1) completely free without registration.
+
+## 2027 Directory Growth Roadmap
+
+The metrics below outline **JoinGroupLinks.com**'s proposed multi-phase editorial and directory growth goals for 2027, rather than claiming pre-verified target counts in advance:
+
+| Target Metric | 2027 Roadmap Goal | Editorial Standard |
 | --- | --- | --- |
-| Group listing ambition | 10,000+ | Quality-checked invites across active categories |
-| SEO + GEO guides | 500+ | Deep tutorials, safety guides, and category handbooks |
-| Location hubs | 100+ | State, district, and city directories with unique local context |
-| Main categories | 20+ core / 200+ niches | Clear topic classification without thin duplicate pages |
+| Group listing target | 10,000+ | Domain-validated, active invite links with dead-link pruning |
+| SEO + GEO guides target | 500+ | Original tutorials, exam hubs, and safety playbooks |
+| Location hubs target | 100+ | Unique state, district, and city hubs passing listing minimums |
+| Main categories | 20+ core / 200+ niches | Structured topic discovery without thin duplicate pages |
 
-*Note: These metrics represent JoinGroupLinks.in editorial growth targets rather than current verified inventory.*
+## Discover Your Next WhatsApp Community
 
-## Supporting Guides & Directory Links
-
-- [Directory Home (Browse & Submit Groups)](/)
-- [How to Find Best WhatsApp Groups in India](/guides/find-best-whatsapp-groups-india/)
-- [How to Create a WhatsApp Group](/guides/how-to-create-whatsapp-group/)
-- [How to Grow a WhatsApp Community](/guides/how-to-grow-whatsapp-community/)
-- [Best Telegram Groups in India](/guides/best-telegram-groups-india/)`
+The right community helps you exchange study notes, spot career openings early, meet fellow founders, and stay connected locally. Explore live verified links now on [JoinGroupLinks.com](/) or check our [Verified Community Guides](/guides/).`
   },
   {
     slug: 'active-whatsapp-groups',
     title: '1,000+ Active WhatsApp Groups – Daily Updated Invitation Links',
     seo_title: '1,000+ Active WhatsApp Groups – Daily Updated Invitation Links',
     meta_description: 'Learn how to find genuinely active WhatsApp groups in India with regularly checked invitation links, zero spam filtering, and safety best practices.',
-    excerpt: 'How JoinGroupLinks.in checks link availability and how visitors identify genuinely active WhatsApp communities in 2027.',
+    excerpt: 'How JoinGroupLinks.com checks link availability and how visitors identify genuinely active WhatsApp communities in 2027.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'An active WhatsApp group is an ongoing moderated community whose public chat.whatsapp.com invite link resolves without reset errors and whose members post useful on-topic discussions. JoinGroupLinks.in tracks last-checked timestamps and dead-link flags across Indian and global listings toward our 1,000+ and 10,000+ active directory roadmap.',
+    geo_answer: 'An active WhatsApp group is an ongoing moderated community whose public chat.whatsapp.com invite link resolves without reset errors and whose members post useful on-topic discussions. JoinGroupLinks.com tracks last-checked timestamps and dead-link flags across Indian and global listings toward our 1,000+ and 10,000+ active directory roadmap.',
     faq_json: JSON.stringify([
       {
         q: 'How can I tell if a WhatsApp group link is still active?',
@@ -2329,7 +2357,7 @@ For deeper protection steps, read [How to Join a WhatsApp Group Link](/guides/ho
         a: 'Clear topic focus, enforced no-spam rules, helpful peer answers, and consistent moderation make a group genuinely valuable long term.'
       },
       {
-        q: 'Can I filter only verified active groups on JoinGroupLinks.in?',
+        q: 'Can I filter only verified active groups on JoinGroupLinks.com?',
         a: 'Yes. Use the Verified only toggle on the directory homepage to narrow listings down to moderator-reviewed groups and channels.'
       },
       {
@@ -2376,7 +2404,7 @@ A genuinely active community combines:
 
 ## Safety Checklist Before Joining
 
-1. Open the listing detail page on [JoinGroupLinks.in](/) first to inspect language, category, and rules.
+1. Open the listing detail page on [JoinGroupLinks.com](/) first to inspect language, category, and rules.
 2. Never trust any link claiming you must install an APK or enter an OTP to join.
 3. Mute notifications if chat volume feels high, and leave quietly if discussions go off-topic.`
   },
@@ -2388,7 +2416,7 @@ A genuinely active community combines:
     excerpt: 'An objective framework for picking the best Indian WhatsApp groups by topic, language, state, and moderation quality in 2027.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'The best WhatsApp groups to join in India in 2027 are topic-specific, actively moderated communities tailored to your goal—such as IT fresher hiring in Bengaluru or Chennai, UPSC and TNPSC exam study, MSME business networking, or regional Tamil and Hindi groups. Compare categories and verified badges on JoinGroupLinks.in.',
+    geo_answer: 'The best WhatsApp groups to join in India in 2027 are topic-specific, actively moderated communities tailored to your goal—such as IT fresher hiring in Bengaluru or Chennai, UPSC and TNPSC exam study, MSME business networking, or regional Tamil and Hindi groups. Compare categories and verified badges on JoinGroupLinks.com.',
     faq_json: JSON.stringify([
       {
         q: 'Which WhatsApp group categories are most popular in India?',
@@ -2396,7 +2424,7 @@ A genuinely active community combines:
       },
       {
         q: 'How do I find WhatsApp groups in Tamil, Hindi, or English?',
-        a: 'Use the language dropdown on JoinGroupLinks.in or browse dedicated hubs such as /india/tamil/ and /india/hindi/.'
+        a: 'Use the language dropdown on JoinGroupLinks.com or browse dedicated hubs such as /india/tamil/ and /india/hindi/.'
       },
       {
         q: 'Are Indian city WhatsApp groups helpful for job seekers?',
@@ -2465,11 +2493,11 @@ Continue to our [2027 Pillar Directory Guide](/guides/whatsapp-group-links-2027/
     excerpt: 'Understand how free public WhatsApp invites operate, avoid unnecessary paywalls or scam fees, and explore open communities.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'Free WhatsApp group links are public chat.whatsapp.com invitations shared voluntarily by community administrators at zero cost to join. On JoinGroupLinks.in, browsing and accessing public group listings requires no account or payment. Always walk away if a supposedly free public link demands upfront registration fees.',
+    geo_answer: 'Free WhatsApp group links are public chat.whatsapp.com invitations shared voluntarily by community administrators at zero cost to join. On JoinGroupLinks.com, browsing and accessing public group listings requires no account or payment. Always walk away if a supposedly free public link demands upfront registration fees.',
     faq_json: JSON.stringify([
       {
-        q: 'Do I need to pay anything to join WhatsApp groups listed on JoinGroupLinks.in?',
-        a: 'No. JoinGroupLinks.in never charges visitors to browse or open listed public invitation URLs.'
+        q: 'Do I need to pay anything to join WhatsApp groups listed on JoinGroupLinks.com?',
+        a: 'No. JoinGroupLinks.com never charges visitors to browse or open listed public invitation URLs.'
       },
       {
         q: 'Why do some groups ask for money after clicking a free link?',
@@ -2477,7 +2505,7 @@ Continue to our [2027 Pillar Directory Guide](/guides/whatsapp-group-links-2027/
       },
       {
         q: 'Is creating an account required to browse free WhatsApp links?',
-        a: 'No registration or login is required on JoinGroupLinks.in to search, filter, or view public community listings.'
+        a: 'No registration or login is required on JoinGroupLinks.com to search, filter, or view public community listings.'
       },
       {
         q: 'Can anyone submit a free public group link to the directory?',
@@ -2502,7 +2530,7 @@ Continue to our [2027 Pillar Directory Guide](/guides/whatsapp-group-links-2027/
     ]),
     body_markdown: `## Open Access Without Paywalls or Accounts
 
-Public **free WhatsApp group links** help students, hobbyists, and entrepreneurs connect immediately without gatekeeping. On [JoinGroupLinks.in](/), visitors can filter communities by platform, country, language, and category without signing up.
+Public **free WhatsApp group links** help students, hobbyists, and entrepreneurs connect immediately without gatekeeping. On [JoinGroupLinks.com](/), visitors can filter communities by platform, country, language, and category without signing up.
 
 ## Spotting Real Free Groups vs Paid Traps
 
@@ -2524,14 +2552,14 @@ Public **free WhatsApp group links** help students, hobbyists, and entrepreneurs
     excerpt: 'Why newly listed 2027 WhatsApp groups often have more open seats and cleaner discussions—plus how to check them first.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'New WhatsApp group links in 2027 belong to recently launched or newly submitted communities that typically still have open participant slots and responsive founding admins. Browse recently checked listings on JoinGroupLinks.in, review their rules and descriptions, and verify official chat.whatsapp.com URLs before joining.',
+    geo_answer: 'New WhatsApp group links in 2027 belong to recently launched or newly submitted communities that typically still have open participant slots and responsive founding admins. Browse recently checked listings on JoinGroupLinks.com, review their rules and descriptions, and verify official chat.whatsapp.com URLs before joining.',
     faq_json: JSON.stringify([
       {
         q: 'Why look for newly added WhatsApp group links in 2027?',
         a: 'Older viral groups often hit capacity or get noisy; new communities usually have open seats and engaged founding members.'
       },
       {
-        q: 'How can I discover newly added links on JoinGroupLinks.in?',
+        q: 'How can I discover newly added links on JoinGroupLinks.com?',
         a: 'Listings are sorted by verification recency on the homepage and published via our /feed.xml RSS feed.'
       },
       {
@@ -2568,7 +2596,7 @@ While older viral group links frequently fill up or turn inactive, newly launche
 1. Clear purpose statement explaining who the group serves.
 2. Consistent language tag (English, Tamil, Hindi, etc.) matching your preference.
 3. Active admin moderation rules listed cleanly.
-4. Valid \`chat.whatsapp.com\` invite domain verified on [JoinGroupLinks.in](/).
+4. Valid \`chat.whatsapp.com\` invite domain verified on [JoinGroupLinks.com](/).
 
 ## Track Newly Verified Listings
 
@@ -2594,7 +2622,7 @@ Subscribe to our [Community RSS Feed](/feed.xml) or read [How to Grow a Successf
       },
       {
         q: 'How do I browse public WhatsApp groups by interest?',
-        a: 'Use the 200+ category filter dropdown or search bar on JoinGroupLinks.in to match your exact hobby, profession, or region.'
+        a: 'Use the 200+ category filter dropdown or search bar on JoinGroupLinks.com to match your exact hobby, profession, or region.'
       },
       {
         q: 'Are public groups moderated like private groups?',
@@ -2688,7 +2716,7 @@ Many users search specifically for **WhatsApp group links without approval** bec
 ## Practical Tips When Using Either Link Type
 
 - Never pay third-party sites promising "unlocked instant links".
-- Use directories like [JoinGroupLinks.in](/) that surface active, reviewed invitations cleanly.
+- Use directories like [JoinGroupLinks.com](/) that surface active, reviewed invitations cleanly.
 - Read [How to Join a WhatsApp Group Using an Invitation Link](/guides/how-to-join-whatsapp-group-link/) if an invitation fails to open.`
   },
   {
@@ -2699,14 +2727,14 @@ Many users search specifically for **WhatsApp group links without approval** bec
     excerpt: 'Complete 2027 walkthrough for finding topic-matched WhatsApp communities, verifying HTTPS links, and staying protected from scams.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'To find and join WhatsApp groups safely in 2027, search a moderated directory like JoinGroupLinks.in by category and location, open the community detail page to review rules and privacy notices, confirm the destination uses official chat.whatsapp.com, and adjust WhatsApp privacy settings so strangers cannot auto-add you.',
+    geo_answer: 'To find and join WhatsApp groups safely in 2027, search a moderated directory like JoinGroupLinks.com by category and location, open the community detail page to review rules and privacy notices, confirm the destination uses official chat.whatsapp.com, and adjust WhatsApp privacy settings so strangers cannot auto-add you.',
     faq_json: JSON.stringify([
       {
         q: 'What is the safest way to join a WhatsApp group in 2027?',
         a: 'Use a moderated directory, read the group rules first, verify the official chat.whatsapp.com URL, and never share OTPs or sensitive IDs.'
       },
       {
-        q: 'How do I join a group from JoinGroupLinks.in?',
+        q: 'How do I join a group from JoinGroupLinks.com?',
         a: 'Click View & Join Group on any card, read the safety details, scroll to Step 2, and tap JOIN WHATSAPP GROUP NOW.'
       },
       {
@@ -2736,7 +2764,7 @@ Many users search specifically for **WhatsApp group links without approval** bec
     ]),
     body_markdown: `## Step-by-Step 2027 Safe Joining Workflow
 
-1. **Choose a narrow search on [JoinGroupLinks.in](/):** Filter by country, language, platform, and category.
+1. **Choose a narrow search on [JoinGroupLinks.com](/):** Filter by country, language, platform, and category.
 2. **Open the group detail page:** Click **View & Join Group →** to read the description, location, freshness check date, and privacy note.
 3. **Scroll to Step 2:** Review rules and FAQs, then tap **JOIN WHATSAPP GROUP NOW**.
 4. **Verify inside WhatsApp:** Confirm the group title matches what you expected before tapping **Join Group**.
@@ -2784,7 +2812,7 @@ Read our detailed [WhatsApp Group Safety Tips](/guides/whatsapp-group-safety-tip
       },
       {
         q: 'Where can I promote my new group ethically?',
-        a: 'Submit the public link on JoinGroupLinks.in using the Submit Link button after adding an accurate description.'
+        a: 'Submit the public link on JoinGroupLinks.com using the Submit Link button after adding an accurate description.'
       }
     ]),
     body_markdown: `## Create Your Group & Generate an Invite Link
@@ -2804,16 +2832,16 @@ Read our detailed [WhatsApp Group Safety Tips](/guides/whatsapp-group-safety-tip
   {
     slug: 'submit-whatsapp-group-link',
     title: 'How to Submit Your WhatsApp Group Link for Free',
-    seo_title: 'How to Submit Your WhatsApp Group Link for Free on JoinGroupLinks.in',
-    meta_description: 'Step-by-step guide to submitting your public WhatsApp group or channel invite link to JoinGroupLinks.in for free moderation and directory listing.',
-    excerpt: 'How community admins can submit a verified WhatsApp, Telegram, or Arattai group link for free using JoinGroupLinks.in.',
+    seo_title: 'How to Submit Your WhatsApp Group Link for Free on JoinGroupLinks.com',
+    meta_description: 'Step-by-step guide to submitting your public WhatsApp group or channel invite link to JoinGroupLinks.com for free moderation and directory listing.',
+    excerpt: 'How community admins can submit a verified WhatsApp, Telegram, or Arattai group link for free using JoinGroupLinks.com.',
     category: 'WhatsApp Groups & Online Communities',
     author: 'JoinGroupLinks Editorial Team',
-    geo_answer: 'Admins can submit a WhatsApp group link for free on JoinGroupLinks.in with no account required: click Submit Link on the homepage, paste an official HTTPS invite URL, choose your country, language, and category from 200+ niches, add up to 10 relevant keywords, and write a clear description for moderation review.',
+    geo_answer: 'Admins can submit a WhatsApp group link for free on JoinGroupLinks.com with no account required: click Submit Link on the homepage, paste an official HTTPS invite URL, choose your country, language, and category from 200+ niches, add up to 10 relevant keywords, and write a clear description for moderation review.',
     faq_json: JSON.stringify([
       {
-        q: 'Is submitting a WhatsApp group link on JoinGroupLinks.in free?',
-        a: 'Yes. Submitting a public group or channel invite link on JoinGroupLinks.in is completely free.'
+        q: 'Is submitting a WhatsApp group link on JoinGroupLinks.com free?',
+        a: 'Yes. Submitting a public group or channel invite link on JoinGroupLinks.com is completely free.'
       },
       {
         q: 'Do I need to create an account to submit my group?',
@@ -2846,7 +2874,7 @@ Read our detailed [WhatsApp Group Safety Tips](/guides/whatsapp-group-safety-tip
     ]),
     body_markdown: `## How to Submit Your Group in 60 Seconds
 
-1. Open [JoinGroupLinks.in](/) and click **Submit Link** in the top navigation bar (or go directly to the [Submit Form](/?submit=1)).
+1. Open [JoinGroupLinks.com](/) and click **Submit Link** in the top navigation bar (or go directly to the [Submit Form](/?submit=1)).
 2. Paste your official **HTTPS Invite URL** (the form detects WhatsApp, Arattai, Telegram, Discord, Signal, and more automatically).
 3. Enter a clear **Community Name** and select the best niche from our **200+ Trending Categories**.
 4. Pick your **Country / Region** and **Primary Language**.
@@ -2870,6 +2898,13 @@ function seedInitialArticles(db) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'published', ?, ?, ?, ?, ?)
   `);
 
+  const refreshLegacyStmt = db.prepare(`
+    UPDATE articles SET
+      title = ?, seo_title = ?, meta_description = ?, excerpt = ?, body_markdown = ?,
+      category = ?, author = ?, geo_answer = ?, faq_json = ?, updated_at = ?
+    WHERE slug = ? AND (body_markdown LIKE '%JoinGroupLinks.in%' OR geo_answer LIKE '%JoinGroupLinks.in%')
+  `);
+
   let inserted = 0;
   db.exec('BEGIN;');
   try {
@@ -2889,6 +2924,21 @@ function seedInitialArticles(db) {
         now,
         now
       );
+      if (Number(info.changes || 0) === 0) {
+        refreshLegacyStmt.run(
+          a.title,
+          a.seo_title,
+          a.meta_description,
+          a.excerpt,
+          a.body_markdown,
+          a.category,
+          a.author,
+          a.geo_answer || '',
+          a.faq_json || '[]',
+          now,
+          a.slug
+        );
+      }
       inserted += Number(info.changes || 0);
     }
     db.exec('COMMIT;');

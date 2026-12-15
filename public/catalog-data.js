@@ -705,14 +705,76 @@
     return `Posted ${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
   }
 
+  const OFFICIAL_CHANNELS = [
+    {
+      id: 'wa',
+      name: 'WhatsApp',
+      label: 'WhatsApp · Join Now',
+      url: 'https://whatsapp.com/channel/0029VbF6po9J3juskZduJy3X',
+      bgClass: 'bg-[#25D366] hover:bg-[#1EB858] text-white',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-7 h-7 sm:w-10 sm:h-10" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.76 14.01c-.24.68-1.41 1.31-1.95 1.39-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.69-.17 1.37Z"/></svg>'
+    },
+    {
+      id: 'tele',
+      name: 'Telegram',
+      label: 'Telegram · Join Now',
+      url: 'https://t.me/joingrouplinks_com',
+      bgClass: 'bg-[#229ED9] hover:bg-[#1A8BC2] text-white',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-7 h-7 sm:w-10 sm:h-10" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66c.29-1.22-.45-1.71-1.24-1.41L2.95 10.1c-1.21.48-1.19 1.16-.21 1.46l4.55 1.42 10.56-6.66c.5-.3.96-.14.58.19l-8.55 7.72-.33 4.71c.48 0 .69-.22.96-.48l2.31-2.24 4.8 3.55c.88.49 1.52.24 1.74-.82l3.28-14.31Z"/></svg>'
+    },
+    {
+      id: 'arattai',
+      name: 'Arattai',
+      label: 'Arattai · Join Now',
+      url: 'https://aratt.ai/@Joingrouplinks_com',
+      bgClass: 'bg-[#EA580C] hover:bg-[#C2410C] text-white',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-7 h-7 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>'
+    }
+  ];
+
+  function renderFloatingChannelsDockHtml() {
+    const itemsHtml = OFFICIAL_CHANNELS.map(
+      (ch) => `
+        <a
+          href="${ch.url}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="${ch.label}"
+          title="${ch.label}"
+          class="group relative inline-flex items-center justify-center w-14 h-14 sm:w-20 sm:h-20 md:w-[88px] md:h-[88px] rounded-full ${ch.bgClass} shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+        >
+          ${ch.svg}
+          <span class="click-hand-blink absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#FACC15] border-2 border-white flex items-center justify-center" aria-hidden="true"></span>
+          <span role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 absolute right-16 sm:right-24 md:right-[104px] top-1/2 -translate-y-1/2 max-w-[calc(100vw-6.5rem)] whitespace-nowrap px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#181D1A] text-white font-label text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2">
+            <span>${ch.label}</span>
+            <span class="click-hand-blink text-[#FACC15] text-sm sm:text-base" aria-hidden="true">👆</span>
+          </span>
+        </a>`
+    ).join('');
+
+    return `
+  <aside id="floating-social-dock" aria-label="Official channels quick join" class="fixed bottom-3 right-2.5 sm:bottom-6 sm:right-5 z-50 flex flex-col items-end gap-2 sm:gap-2.5">
+    <div class="relative px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[#181D1A] text-white border-2 border-[#FACC15] shadow-xl flex items-center gap-2">
+      <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#22C55E] click-hand-blink" aria-hidden="true"></span>
+      <span class="font-label text-xs sm:text-sm font-bold tracking-wide text-[#FEF08A]">Join Now</span>
+      <span class="click-hand-blink text-sm sm:text-base" aria-hidden="true">👇</span>
+    </div>
+    <div class="flex flex-col items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-2xl backdrop-blur-sm">
+      ${itemsHtml}
+    </div>
+  </aside>`;
+  }
+
   return {
     COUNTRIES,
     CATEGORY_GROUPS,
     TRENDING_CATEGORIES,
     KEYWORD_OPTIONS,
     MAX_KEYWORDS,
+    OFFICIAL_CHANNELS,
     normalizeKeywords,
     formatPostedWeeksAgo,
+    renderFloatingChannelsDockHtml,
     populateCountrySelect,
     populateCategorySelect,
     createKeywordPicker

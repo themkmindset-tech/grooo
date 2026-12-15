@@ -137,6 +137,16 @@ test('AdSense client renders adsbygoogle script and extends CSP without unsafe-i
     const html = await res.text();
     assert.ok(html.includes('ca-pub-1234567890123456'));
     assert.ok(html.includes('class="adsbygoogle block w-full"'));
+
+    // Floating 3-channel Join Now dock renders on all public pages (homepage, group detail, guides)
+    for (const p of ['/', '/group/remote-tech-jobs-india-1/', '/guides/']) {
+      const pageHtml = await (await fetch(`${baseUrl}${p}`)).text();
+      assert.ok(pageHtml.includes('id="floating-social-dock"'), `Missing floating dock on ${p}`);
+      assert.ok(pageHtml.includes('https://aratt.ai/@Joingrouplinks_com'));
+      assert.ok(pageHtml.includes('https://t.me/joingrouplinks_com'));
+      assert.ok(pageHtml.includes('https://whatsapp.com/channel/0029VbF6po9J3juskZduJy3X'));
+      assert.ok(pageHtml.includes('Join Now'));
+    }
   } finally {
     await app.close();
   }

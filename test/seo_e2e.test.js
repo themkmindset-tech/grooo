@@ -305,11 +305,24 @@ test('End-to-end SEO suite: Editorial Guides, UGC Reviews, Link Sweep, Draft Gen
     assert.equal(pillarRes.status, 200);
     const pillarHtml = await pillarRes.text();
     assert.ok(pillarHtml.includes('10,000+ Active WhatsApp Group Links 2027'));
+    assert.ok(pillarHtml.includes('JoinGroupLinks.com'));
     assert.ok(pillarHtml.includes('Quick Answer'));
+    assert.ok(pillarHtml.includes('2027 Directory Growth Roadmap'));
+    assert.ok(pillarHtml.includes('Verified Public Groups Related to This Topic'));
+    assert.ok(pillarHtml.includes('Sources &amp; Official References'));
     assert.ok(pillarHtml.includes('"@type":"Article"'));
     assert.ok(pillarHtml.includes('"@type":"FAQPage"'));
     assert.ok(pillarHtml.includes('<table'));
     assert.ok(updatedSitemap.includes('https://joingrouplinks.in/guides/whatsapp-group-links-2027/'));
+
+    // Homepage links directly to the 2027 pillar guide and trust pages
+    const homeHtml = await (await fetch(`${baseUrl}/`)).text();
+    assert.ok(homeHtml.includes('href="/guides/whatsapp-group-links-2027/"'));
+    assert.ok(homeHtml.includes('id="home-2027-guide-banner"'));
+    for (const trustPath of ['/about/', '/privacy-policy/', '/terms/', '/disclaimer/']) {
+      const trustRes = await fetch(`${baseUrl}${trustPath}`);
+      assert.equal(trustRes.status, 200, `Expected ${trustPath} to return 200`);
+    }
 
     const rulesAlias = await fetch(`${baseUrl}/whatsapp-group-links-rules/`, { redirect: 'manual' });
     assert.equal(rulesAlias.status, 301);

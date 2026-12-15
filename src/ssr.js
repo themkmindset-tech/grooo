@@ -1,7 +1,7 @@
 'use strict';
 
 const { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqPageJsonLd, buildArticleJsonLd, buildAggregateRatingJsonLd } = require('./seo');
-const { normalizeKeywords, formatPostedWeeksAgo } = require('../public/catalog-data');
+const { normalizeKeywords, formatPostedWeeksAgo, renderFloatingChannelsDockHtml } = require('../public/catalog-data');
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -136,6 +136,7 @@ function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [
       </div>
     </footer>
   </div>
+  ${renderFloatingChannelsDockHtml()}
   ${includeGroupScript ? '<script src="/group-page.js"></script>' : ''}
 </body>
 </html>`;
@@ -757,10 +758,10 @@ function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', re
                   Share your referral boost URL inside your community—every member visit bumps your listing rank automatically:
                 </p>
                 <div class="flex flex-wrap gap-2">
-                  <a href="${escapeHtml(`https://wa.me/?text=${encodeURIComponent(`Join ${listing.title} (${listing.platform}) verified on JoinGroupLinks.in: ${baseUrl}/r/${listing.id}`)}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+                  <a href="${escapeHtml(`https://wa.me/?text=${encodeURIComponent(`Join ${listing.title} (${listing.platform}) verified on JoinGroupLinks.com: ${baseUrl}/r/${listing.id}`)}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
                     <span>Share on WhatsApp to Boost Rank</span>
                   </a>
-                  <button id="copy-badge-btn" type="button" data-badge-text="${escapeHtml(`Featured on JoinGroupLinks.in — Verified Community: ${baseUrl}/r/${listing.id}`)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">
+                  <button id="copy-badge-btn" type="button" data-badge-text="${escapeHtml(`Featured on JoinGroupLinks.com — Verified Community: ${baseUrl}/r/${listing.id}`)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">
                     <span>Copy Verified Group Badge</span>
                   </button>
                 </div>
@@ -796,7 +797,7 @@ function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', re
     </section>
 
     <!-- RIGHT-SIDE FLOATING SCROLL HELPER RAIL -->
-    <nav id="right-page-scroll-rail" aria-label="Quick step navigation" class="fixed bottom-4 right-3 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:right-4 z-40 flex flex-col items-center gap-1.5 p-2 rounded-lg bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-lg backdrop-blur-sm">
+    <nav id="right-page-scroll-rail" aria-label="Quick step navigation" class="fixed bottom-[17rem] right-2.5 sm:top-24 sm:bottom-auto sm:translate-y-0 sm:right-5 z-40 flex flex-col items-center gap-1.5 p-2 rounded-lg bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-lg backdrop-blur-sm">
       <a id="rail-step-1-btn" href="#step-1-box" class="px-2 py-1 rounded bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-mono text-[11px] font-semibold">
         STEP 1
       </a>
@@ -1000,7 +1001,16 @@ function renderGuidesIndexHtml({ baseUrl, articles, relatedPages }) {
   });
 }
 
-function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedPages, adsense = {} }) {
+function renderGuideDetailPageHtml({
+  baseUrl,
+  article,
+  relatedArticles,
+  relatedPages,
+  relatedListings = [],
+  formatRelativeTime = (v) => String(v || ''),
+  totalStats = null,
+  adsense = {}
+}) {
   const canonicalPath = `/guides/${article.slug}/`;
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
   const breadcrumbs = [
@@ -1008,6 +1018,8 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
     { name: 'Guides', path: '/guides/' },
     { name: article.title, path: canonicalPath }
   ];
+  const wordCount = String(article.body_markdown || '').trim().split(/\s+/).filter(Boolean).length;
+  const readMins = Math.max(4, Math.ceil(wordCount / 180));
   const adClient = adsense.clientId || '';
   const guideAdTopHtml = renderAdSlot({
     id: 'guide-ad-top',
@@ -1035,10 +1047,66 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
 
   const geoBox = article.geo_answer
     ? `<section aria-label="Quick Answer" class="p-gutter-md rounded-md bg-light-secondary-container/40 border border-light-primary/20">
-         <h2 class="font-label text-label-md text-light-primary uppercase tracking-wide">Quick Answer</h2>
+         <h2 class="font-label text-label-md text-light-primary uppercase tracking-wide">Quick Answer · Key Takeaways</h2>
          <p class="font-body text-body-md text-light-on-surface mt-1">${escapeHtml(article.geo_answer)}</p>
        </section>`
     : '';
+
+  const roadmapShowcaseHtml =
+    article.slug === 'whatsapp-group-links-2027'
+      ? `<section aria-label="2027 Directory Growth Roadmap" class="p-gutter-lg rounded-lg bg-gradient-to-br from-light-surface-container-lowest to-light-secondary-container/30 border border-light-outline-variant flex flex-col gap-gutter-md">
+           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+             <div>
+               <h2 class="font-headline text-title-lg text-light-on-surface">2027 Directory Growth Roadmap</h2>
+               <p class="font-body text-body-sm text-light-on-surface-variant mt-1">
+                 Proposed multi-phase targets for JoinGroupLinks.com in 2027 (roadmap ambitions, not pre-verified target totals).
+               </p>
+             </div>
+             ${
+               totalStats
+                 ? `<span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm">Live now: ${Number(totalStats.totalActive || 0).toLocaleString('en-US')} active links · ${Number(totalStats.totalCountries || 0)} countries</span>`
+                 : ''
+             }
+           </div>
+           <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+             <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-center">
+               <div class="font-display text-headline-md text-light-primary tabular-nums">10,000+</div>
+               <div class="font-label text-label-md text-light-on-surface-variant mt-1">Group listing target</div>
+             </div>
+             <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-center">
+               <div class="font-display text-headline-md text-light-primary tabular-nums">500+</div>
+               <div class="font-label text-label-md text-light-on-surface-variant mt-1">SEO guides target</div>
+             </div>
+             <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-center">
+               <div class="font-display text-headline-md text-light-primary tabular-nums">100+</div>
+               <div class="font-label text-label-md text-light-on-surface-variant mt-1">Location hubs target</div>
+             </div>
+             <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-center">
+               <div class="font-display text-headline-md text-light-primary tabular-nums">200+</div>
+               <div class="font-label text-label-md text-light-on-surface-variant mt-1">Categories supported</div>
+             </div>
+           </div>
+         </section>`
+      : '';
+
+  const verifiedListingsHtml =
+    relatedListings.length > 0
+      ? `<section aria-label="Verified Public Groups Related to This Topic" class="mt-gutter-md flex flex-col gap-gutter-md">
+           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+             <div>
+               <h2 class="font-headline text-title-lg text-light-on-surface">Verified Public Groups Related to This Topic</h2>
+               <p class="font-body text-body-sm text-light-on-surface-variant">Reviewed &amp; Domain-Validated active communities from JoinGroupLinks.com</p>
+             </div>
+             <a href="/" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container shrink-0">
+               <span>Browse All Active Groups</span>
+               <span aria-hidden="true">→</span>
+             </a>
+           </div>
+           <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+             ${relatedListings.map((item) => renderListingCard(item, formatRelativeTime)).join('')}
+           </div>
+         </section>`
+      : '';
 
   const faqBox =
     faqs.length > 0
@@ -1058,26 +1126,77 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
          </section>`
       : '';
 
+  const exploreLinks = [
+    { href: '/', label: 'Browse Live Public Groups Directory' },
+    { href: '/guides/find-best-whatsapp-groups-india/', label: 'How to Find Best WhatsApp Groups in India' },
+    { href: '/guides/whatsapp-groups-for-students/', label: 'Best WhatsApp Groups for Students' },
+    { href: '/guides/whatsapp-groups-for-job-updates-india/', label: 'WhatsApp Groups for Job Updates' },
+    { href: '/guides/whatsapp-groups-for-business-owners/', label: 'Best WhatsApp Groups for Business Owners' },
+    { href: '/guides/whatsapp-groups-for-coding-programming/', label: 'WhatsApp Groups for Coding & Programming' },
+    { href: '/guides/tamil-nadu-whatsapp-groups/', label: 'Tamil Nadu WhatsApp Groups Hub' },
+    { href: '/guides/whatsapp-group-safety-tips/', label: 'WhatsApp Group Safety Tips & Rules' },
+    { href: '/guides/how-to-join-whatsapp-group-link/', label: 'How to Join a WhatsApp Group Link' },
+    { href: '/?submit=1', label: 'Submit Your Group Free' }
+  ];
+
   const bodyHtml = `
-    <article class="max-w-[900px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+    <article class="max-w-[920px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
       ${renderBreadcrumbs(breadcrumbs)}
-      <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">${escapeHtml(article.category)}</span>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">${escapeHtml(article.category)}</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">India &amp; 56+ Countries · English · 2026–2027 Guide</span>
+      </div>
       <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">${escapeHtml(article.title)}</h1>
       <div class="font-mono text-mono-sm text-light-on-surface-variant">
-        By ${escapeHtml(article.author)} · Published ${escapeHtml(String(article.published_at || article.created_at).slice(0, 10))} · Updated ${escapeHtml(String(article.updated_at).slice(0, 10))}
+        By ${escapeHtml(article.author)} · Published ${escapeHtml(String(article.published_at || article.created_at).slice(0, 10))} · Updated ${escapeHtml(String(article.updated_at).slice(0, 10))} · ${readMins} min read
       </div>
       ${geoBox}
       ${guideAdTopHtml}
       <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
         ${renderSafeMarkdown(article.body_markdown)}
       </div>
+      ${roadmapShowcaseHtml}
       ${guideAdBottomHtml}
+      ${verifiedListingsHtml}
       ${faqBox}
+
+      <section aria-label="Editorial author and policy" class="mt-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-title-md text-light-on-surface">${escapeHtml(article.author)}</h2>
+            <p class="font-label text-label-md text-light-on-surface-variant">Global &amp; India Directory Research Desk</p>
+          </div>
+          <a href="/about/" class="font-label text-label-md text-light-primary hover:underline">About &amp; Editorial Policy →</a>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant">
+          Editorial Note: Group invitation links, participant limits, and messaging app settings are subject to platform updates and group admin rules. JoinGroupLinks.com does not endorse financial, employment, or commercial offers shared inside third-party communities.
+        </p>
+      </section>
+
+      <section aria-label="Sources and Official References" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-title-md text-light-on-surface">Sources &amp; Official References</h2>
+        <ul class="list-disc pl-5 flex flex-col gap-1 font-body text-body-sm text-light-on-surface-variant">
+          <li><a href="https://faq.whatsapp.com/" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">WhatsApp Help Center – Groups &amp; Privacy Settings</a> — Official guide to group member limits, invite links, and privacy protection.</li>
+          <li><a href="/guides/whatsapp-group-safety-tips/" class="text-light-primary hover:underline">JoinGroupLinks.com Community Safety Guidelines</a> — Independent directory review, zero-scam policy, and link moderation standards.</li>
+        </ul>
+      </section>
+
+      <section aria-label="Explore Categories and Related Guides" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-light-on-surface">Explore Categories &amp; Related Guides</h2>
+        <div class="flex flex-wrap gap-gutter-xs">
+          ${exploreLinks
+            .map(
+              (item) =>
+                `<a href="${escapeHtml(item.href)}" class="px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md hover:border-light-primary hover:text-light-primary">${escapeHtml(item.label)}</a>`
+            )
+            .join('')}
+        </div>
+      </section>
 
       ${
         relatedArticles.length > 0
-          ? `<section class="mt-gutter-lg flex flex-col gap-gutter-sm">
-               <h2 class="font-headline text-title-lg text-light-on-surface">More Guides</h2>
+          ? `<section class="mt-gutter-md flex flex-col gap-gutter-sm">
+               <h2 class="font-headline text-title-lg text-light-on-surface">More Community Guides</h2>
                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
                  ${relatedArticles
                    .map(
@@ -1095,7 +1214,7 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
 
       ${
         relatedPages.length > 0
-          ? `<section class="mt-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
+          ? `<section class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
                <span class="font-label text-label-md text-light-on-surface">Directory Hubs:</span>
                ${relatedPages
                  .map(
@@ -1106,6 +1225,18 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
              </section>`
           : ''
       }
+
+      <div class="flex flex-wrap items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant">
+        <span>#WhatsAppGroupLinks</span>
+        <span>#WhatsAppGroups2027</span>
+        <span>#IndiaWhatsAppGroups</span>
+        <span>#ActiveWhatsAppGroups</span>
+        <span>#JoinGroupLinks</span>
+      </div>
+
+      <section aria-label="Safety Reminder" class="p-gutter-md rounded-md bg-warning-container text-on-warning-container border border-warning/20 font-body text-body-sm">
+        <strong>Safety Note:</strong> Never share OTPs, banking passwords, or personal documents in public chats. Official directory pages use <code>joingrouplinks.com</code>—always verify invite domains before joining.
+      </section>
     </article>
   `;
 
@@ -1122,6 +1253,83 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
     bodyHtml,
     includeGroupScript: true,
     adsenseClient: adClient
+  });
+}
+
+function renderTrustPageHtml({ baseUrl, pageKey }) {
+  const trustPages = {
+    about: {
+      path: '/about/',
+      title: 'About & Editorial Policy — JoinGroupLinks.com',
+      description: 'Learn about JoinGroupLinks.com (joingrouplink.com), our editorial verification standards, zero-scam policy, and global community discovery guidelines.',
+      heading: 'About JoinGroupLinks.com & Editorial Policy',
+      paragraphs: [
+        'JoinGroupLinks.com (also branded as joingrouplink.com) is an independent, curated community discovery directory built to help visitors across India and 50+ countries find active, topic-specific communities on WhatsApp, Telegram, Arattai, Discord, Signal, and Slack.',
+        'Every public listing is screened against invite-domain allowlists, keyword risk filters, and regular availability sweeps. Submitted groups include visible metadata—platform, category, country, language, posted age in weeks, and last verification timestamp.',
+        'Editorial Standards: JoinGroupLinks.com never charges users to join public communities, does not fabricate member counts or fake invite links, and removes revoked or spam-reported invitations promptly. We are independent and not affiliated with WhatsApp, Meta Platforms Inc., Telegram, or Arattai.'
+      ]
+    },
+    'privacy-policy': {
+      path: '/privacy-policy/',
+      title: 'Privacy Policy — JoinGroupLinks.com',
+      description: 'Privacy Policy explaining how JoinGroupLinks.com handles public community directory browsing, submissions, cookies, and Google AdSense disclosures.',
+      heading: 'Privacy Policy',
+      paragraphs: [
+        'Visitors can browse, search, filter, and open public community invitations on JoinGroupLinks.com without creating an account or submitting personal contact information.',
+        'When a group administrator submits a public invite link, only the submitted community metadata (title, platform, category, country, language, keywords, description, and invite URL) is stored for directory display and safety review.',
+        'We do not publish personal phone numbers or private chat logs. Standard server logs and optional privacy-respecting analytics/advertising partners (such as Google AdSense when configured) operate strictly to maintain service security, anti-spam rate limits, and relevant content delivery.'
+      ]
+    },
+    terms: {
+      path: '/terms/',
+      title: 'Terms of Use — JoinGroupLinks.com',
+      description: 'Terms and acceptable use guidelines for browsing and submitting public group links on JoinGroupLinks.com.',
+      heading: 'Terms of Use',
+      paragraphs: [
+        'By accessing JoinGroupLinks.com, you agree to browse responsibly and comply with applicable laws and each messaging platform’s Terms of Service.',
+        'Community administrators submitting public links confirm that the invitation URL is intentionally shared for public discovery and does not promote fraud, impersonation, malware, phishing, or illegal content.',
+        'JoinGroupLinks.com reserves the right to unlist, archive, or block any group or channel link that generates user safety reports, becomes inactive, or violates our zero-scam guidelines.'
+      ]
+    },
+    disclaimer: {
+      path: '/disclaimer/',
+      title: 'Disclaimer — JoinGroupLinks.com',
+      description: 'Independent platform disclaimer and third-party community notice for JoinGroupLinks.com.',
+      heading: 'Independent Platform Disclaimer',
+      paragraphs: [
+        'JoinGroupLinks.com is an independent online directory and is not affiliated with, endorsed by, or sponsored by WhatsApp LLC, Meta Platforms Inc., Telegram Messenger Inc., Zoho Arattai, Discord, Signal, or Slack.',
+        'All listed third-party groups and channels are owned and moderated exclusively by their respective administrators. JoinGroupLinks.com cannot control messages posted inside external chats.',
+        'Users are strongly advised never to share OTPs, banking passwords, UPI PINs, registration fees, or sensitive personal documents in public chats. Use the Report Dead Link tool on any listing page if you encounter an invalid or unsafe community.'
+      ]
+    }
+  };
+  const info = trustPages[pageKey] || trustPages.about;
+  const breadcrumbs = [
+    { name: 'Home', path: '/' },
+    { name: info.heading, path: info.path }
+  ];
+  const bodyHtml = `
+    <article class="max-w-[900px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+      ${renderBreadcrumbs(breadcrumbs)}
+      <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Trust &amp; Governance</span>
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">${escapeHtml(info.heading)}</h1>
+      <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+        ${info.paragraphs.map((p) => `<p class="font-body text-body-lg text-light-on-surface-variant leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+      </div>
+      <div class="flex flex-wrap gap-gutter-sm pt-gutter-sm">
+        <a href="/" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Browse Directory</a>
+        <a href="/guides/whatsapp-group-links-2027/" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">2027 WhatsApp Groups Guide</a>
+        <a href="/guides/whatsapp-group-safety-tips/" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">Safety Guidelines</a>
+      </div>
+    </article>
+  `;
+  return renderLayout({
+    title: info.title,
+    description: info.description,
+    canonicalUrl: `${baseUrl}${info.path}`,
+    robots: 'index, follow',
+    jsonLdList: [buildBreadcrumbJsonLd(baseUrl, breadcrumbs)],
+    bodyHtml
   });
 }
 
@@ -1151,5 +1359,6 @@ module.exports = {
   renderGroupDetailPageHtml,
   renderGuidesIndexHtml,
   renderGuideDetailPageHtml,
+  renderTrustPageHtml,
   renderNotFoundHtml
 };
