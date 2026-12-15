@@ -9,6 +9,9 @@
     country: 'all',
     language: 'all',
     verifiedOnly: false,
+    page: 1,
+    limit: 48,
+    total: 0,
     listings: []
   };
 
@@ -25,6 +28,35 @@
   const submitForm = document.getElementById('submit-link-form');
   const submitError = document.getElementById('submit-error');
   const submitSuccess = document.getElementById('submit-success');
+  const catalog = window.JGLCatalog || {
+    COUNTRIES: ['Global', 'India', 'United States', 'United Kingdom', 'UAE'],
+    CATEGORY_GROUPS: [],
+    formatPostedWeeksAgo: (isoString) => {
+      const ts = Date.parse(isoString);
+      if (Number.isNaN(ts)) return 'Posted 0 weeks ago';
+      const weeks = Math.floor(Math.max(0, Date.now() - ts) / (7 * 24 * 60 * 60 * 1000));
+      return `Posted ${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
+    },
+    populateCountrySelect: () => {},
+    populateCategorySelect: () => {},
+    createKeywordPicker: () => ({ getKeywords: () => [], setKeywords: () => {} })
+  };
+
+  catalog.populateCountrySelect(document.getElementById('sub-country'), 'Global');
+  catalog.populateCategorySelect(document.getElementById('sub-cat'), 'Jobs & Hiring');
+  const submitKeywords = catalog.createKeywordPicker({
+    containerEl: document.getElementById('sub-keywords-wrap')
+  });
+
+  const categoryFilterEl = document.getElementById('category-filter');
+  if (categoryFilterEl && catalog.CATEGORY_GROUPS.length > 0) {
+    catalog.populateCategorySelect(categoryFilterEl);
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = `All Categories (${catalog.TRENDING_CATEGORIES ? catalog.TRENDING_CATEGORIES.length : '200+'})`;
+    categoryFilterEl.insertBefore(allOpt, categoryFilterEl.firstChild);
+    categoryFilterEl.value = 'all';
+  }
 
   function escapeHtml(value) {
     return String(value ?? '')
@@ -63,9 +95,14 @@
   }
 
   let fetchSeq = 0;
+  const loadMoreWrap = document.getElementById('load-more-wrap');
+  const loadMoreBtn = document.getElementById('load-more-btn');
 
-  async function fetchListings() {
+  async function fetchListings({ append = false, bypassCache = false } = {}) {
     const seq = ++fetchSeq;
+    if (!append) {
+      state.page = 1;
+    }
     const params = new URLSearchParams();
     if (state.query.trim()) params.set('q', state.query.trim());
     if (state.type !== 'all') params.set('type', state.type);
@@ -74,8 +111,11 @@
     if (state.country !== 'all') params.set('country', state.country);
     if (state.language !== 'all') params.set('language', state.language);
     if (state.verifiedOnly) params.set('verifiedOnly', 'true');
-    params.set('limit', '100');
+    params.set('page', String(state.page));
+    params.set('limit', String(state.limit));
+    if (bypassCache) params.set('_ts', String(Date.now()));
 
+    if (loadMoreBtn) loadMoreBtn.disabled = true;
     try {
       const res = await fetch(`/api/v1/listings?${params.toString()}`);
       const json = await res.json();
@@ -86,27 +126,48 @@
       }
 
       const { items, total, stats, facets } = json.data;
-      state.listings = items;
+      state.total = total;
+      state.listings = append ? state.listings.concat(items) : items;
 
       statActive.textContent = String(stats.totalActive);
       statCountries.textContent = String(stats.countriesCount);
       statPlatforms.textContent = String(stats.platformsCount);
       footerSweep.textContent = `Last sweep: ${stats.lastSweep}`;
-      resultsCount.textContent = `Showing ${items.length} of ${total} active listings`;
+      resultsCount.textContent = `Showing ${state.listings.length} of ${total} active listings`;
 
       if (facets?.countries?.length) {
-        syncSelectOptions(document.getElementById('country-filter'), facets.countries, 'All Countries');
+        const mergedCountries = Array.from(new Set([...facets.countries, ...(catalog.COUNTRIES || [])]));
+        syncSelectOptions(document.getElementById('country-filter'), mergedCountries, 'All Countries');
+      } else if (catalog.COUNTRIES?.length) {
+        syncSelectOptions(document.getElementById('country-filter'), catalog.COUNTRIES, 'All Countries');
       }
       if (facets?.languages?.length) {
         syncSelectOptions(document.getElementById('language-filter'), facets.languages, 'All Languages');
       }
 
-      renderCards(items);
+      renderCards(state.listings);
+      if (loadMoreWrap && loadMoreBtn) {
+        const hasMore = state.listings.length < total;
+        loadMoreWrap.classList.toggle('hidden', !hasMore);
+        loadMoreWrap.classList.toggle('flex', hasMore);
+        loadMoreBtn.textContent = hasMore
+          ? `Load More Communities (${total - state.listings.length} remaining)`
+          : 'All Communities Loaded';
+      }
     } catch {
       if (seq === fetchSeq) {
         resultsCount.textContent = 'Connection error while loading listings';
       }
+    } finally {
+      if (loadMoreBtn) loadMoreBtn.disabled = false;
     }
+  }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      state.page += 1;
+      fetchListings({ append: true });
+    });
   }
 
   function renderCards(items) {
@@ -125,13 +186,21 @@
     grid.innerHTML = items
       .map((item) => {
         const isChannel = item.type === 'Channel';
-        const ctaLabel = isChannel ? 'Follow' : `Join ${item.platform}`;
+        const ctaLabel = isChannel ? 'View & Join Channel' : 'View & Join Group';
+        const detailPath = item.canonicalPath || `/group/${item.id}/`;
+        const locationText = [item.city, item.state, item.country].filter(Boolean).join(', ');
         const badgeClass = isChannel
           ? 'bg-light-tertiary-container text-light-on-tertiary-container'
           : 'bg-light-secondary-container text-light-on-secondary-container';
         const verifiedHtml = item.verified
           ? `<span class="inline-flex items-center gap-gutter-xs text-light-primary font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>Verified</span>`
           : `<span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>Instant</span>`;
+        const freshnessHtml = item.checkedToday
+          ? `<span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-[11px]">Checked Today</span>`
+          : '';
+        const postedLabel =
+          item.postedWeeksAgo ||
+          (catalog.formatPostedWeeksAgo ? catalog.formatPostedWeeksAgo(item.createdAt) : 'Posted 0 weeks ago');
 
         return `
           <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline transition-colors duration-card-hover ease-card-hover">
@@ -141,10 +210,11 @@
                   <div class="flex items-center gap-gutter-sm flex-wrap">
                     <span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-md ${badgeClass}">${escapeHtml(item.platform)} · ${escapeHtml(item.type)}</span>
                     ${verifiedHtml}
+                    ${freshnessHtml}
                     <span class="font-label text-label-md text-light-on-surface-variant">${escapeHtml(item.category)}</span>
                   </div>
                   <h3 class="font-headline text-title-lg text-light-on-surface">
-                    ${item.canonicalPath ? `<a href="${escapeHtml(item.canonicalPath)}" class="hover:text-light-primary transition-colors">${escapeHtml(item.title)}</a>` : escapeHtml(item.title)}
+                    <a href="${escapeHtml(detailPath)}" class="hover:text-light-primary transition-colors">${escapeHtml(item.title)}</a>
                   </h3>
                 </div>
                 <button type="button" data-report-id="${item.id}" aria-label="Report dead link" title="Report dead link" class="report-btn inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low shrink-0">
@@ -154,21 +224,34 @@
               <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
                 ${escapeHtml(item.description)}
               </p>
+              ${
+                Array.isArray(item.keywordsList) && item.keywordsList.length > 0
+                  ? `<div class="flex flex-wrap gap-1">${item.keywordsList
+                      .slice(0, 4)
+                      .map(
+                        (kw) =>
+                          `<span class="px-2 py-0.5 rounded bg-light-surface-container font-mono text-[11px] text-light-on-surface-variant">#${escapeHtml(kw)}</span>`
+                      )
+                      .join('')}</div>`
+                  : ''
+              }
             </div>
             <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container-high">
               <div class="flex items-center gap-gutter-xs text-light-on-surface-variant font-mono text-mono-sm tabular-nums truncate">
-                <span>${escapeHtml(item.country)} · ${escapeHtml(item.language)}</span>
+                <span>${escapeHtml(locationText)} · ${escapeHtml(item.language)}</span>
+                <span aria-hidden="true">·</span>
+                <span>${escapeHtml(postedLabel)}</span>
                 <span aria-hidden="true">·</span>
                 <span>${escapeHtml(item.checked)}</span>
               </div>
-              <button
-                type="button"
-                data-join-id="${item.id}"
-                class="join-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary transition-colors duration-state-change ease-state-change shrink-0"
+              <a
+                href="${escapeHtml(detailPath)}"
+                class="view-join-link inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary transition-colors duration-state-change ease-state-change shrink-0"
               >
                 <span>${escapeHtml(ctaLabel)}</span>
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
-              </button>
+                <span aria-hidden="true">→</span>
+                <span class="click-hand-blink text-[15px]" aria-hidden="true">👆</span>
+              </a>
             </footer>
           </article>
         `;
@@ -247,6 +330,10 @@
 
   function setActiveCategoryChip(category) {
     state.category = category;
+    const catSelect = document.getElementById('category-filter');
+    if (catSelect) {
+      catSelect.value = Array.from(catSelect.options).some((o) => o.value === category) ? category : 'all';
+    }
     document.querySelectorAll('.cat-chip').forEach((chip) => {
       const active = chip.getAttribute('data-category') === category;
       chip.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -276,7 +363,9 @@
     submitForm.classList.remove('hidden');
     submitForm.reset();
     document.getElementById('sub-country').value = 'Global';
+    document.getElementById('sub-cat').value = 'Jobs & Hiring';
     document.getElementById('sub-language').value = 'English';
+    submitKeywords.setKeywords([]);
     submitModal.classList.remove('hidden');
     submitModal.classList.add('flex');
   });
@@ -304,9 +393,10 @@
         category: document.getElementById('sub-cat').value,
         platform: document.getElementById('sub-platform').value,
         type: document.getElementById('sub-type').value,
-        country: document.getElementById('sub-country').value.trim(),
+        country: document.getElementById('sub-country').value,
         language: document.getElementById('sub-language').value.trim(),
-        description: document.getElementById('sub-desc').value.trim()
+        description: document.getElementById('sub-desc').value.trim(),
+        keywords: submitKeywords.getKeywords()
       };
 
       const res = await fetch('/api/v1/listings/submit', {
@@ -324,6 +414,29 @@
 
       submitForm.classList.add('hidden');
       submitSuccess.classList.remove('hidden');
+      submitSuccess.classList.add('flex');
+      const growthKit = document.getElementById('submit-growth-kit');
+      const msgEl = document.getElementById('submit-success-msg');
+      if (msgEl && json.data?.message) msgEl.textContent = json.data.message;
+      fetchListings({ bypassCache: true });
+      if (growthKit && json.data?.growthLoop) {
+        growthKit.classList.remove('hidden');
+        const waBtn = document.getElementById('submit-boost-wa');
+        const copyBtn = document.getElementById('submit-copy-badge');
+        const badgePreview = document.getElementById('submit-badge-preview');
+        if (waBtn) waBtn.href = json.data.growthLoop.whatsappShareUrl;
+        if (badgePreview) badgePreview.textContent = json.data.growthLoop.badgeSnippet;
+        if (copyBtn) {
+          copyBtn.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(json.data.growthLoop.badgeSnippet);
+              copyBtn.textContent = 'Copied Badge!';
+            } catch {
+              copyBtn.textContent = 'Copy text below';
+            }
+          };
+        }
+      }
     } catch {
       submitError.textContent = 'Network error while submitting link.';
       submitError.classList.remove('hidden');
@@ -373,6 +486,13 @@
     state.language = e.target.value;
     fetchListings();
   });
+
+  if (categoryFilterEl) {
+    categoryFilterEl.addEventListener('change', (e) => {
+      setActiveCategoryChip(e.target.value);
+      fetchListings();
+    });
+  }
 
   document.getElementById('verified-only').addEventListener('change', (e) => {
     state.verifiedOnly = e.target.checked;

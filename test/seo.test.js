@@ -70,8 +70,22 @@ test('Phase 1 SEO endpoints: robots.txt, sitemaps, threshold gating, and SSR hea
     assert.ok(indexRes.headers.get('content-type').includes('application/xml'));
     const indexXml = await indexRes.text();
     assert.ok(indexXml.includes('https://joingrouplinks.in/sitemap-pages.xml'));
+    assert.ok(indexXml.includes('https://joingrouplinks.in/sitemap-cities.xml'));
+    assert.ok(indexXml.includes('https://joingrouplinks.in/sitemap-categories.xml'));
     assert.ok(indexXml.includes('https://joingrouplinks.in/sitemap-groups.xml'));
     assert.ok(indexXml.includes('https://joingrouplinks.in/sitemap-guides.xml'));
+
+    const citiesRes = await fetch(`${baseUrl}/sitemap-cities.xml`);
+    assert.equal(citiesRes.status, 200);
+    const citiesXml = await citiesRes.text();
+    assert.ok(citiesXml.includes('<loc>https://joingrouplinks.in/india/</loc>'));
+    assert.equal(citiesXml.includes('/india/tamil-nadu/coimbatore/'), false);
+
+    const catsRes = await fetch(`${baseUrl}/sitemap-categories.xml`);
+    assert.equal(catsRes.status, 200);
+    const catsXml = await catsRes.text();
+    assert.ok(catsXml.includes('<loc>https://joingrouplinks.in/whatsapp-groups/</loc>'));
+    assert.equal(catsXml.includes('/india/tamil/jobs/'), false);
 
     // 4. sitemap-pages.xml includes /india/ (has 4 active India listings >= threshold 3)
     // and excludes /india/tamil/jobs/ (0 matching listings < threshold 3)
@@ -104,9 +118,9 @@ test('Phase 1 SEO endpoints: robots.txt, sitemaps, threshold gating, and SSR hea
     assert.ok(filteredHtml.includes('<meta name="robots" content="noindex, follow">'));
     assert.ok(filteredHtml.includes('<link rel="canonical" href="https://joingrouplinks.in/">'));
 
-    // 8. Admin page sends X-Robots-Tag: noindex, nofollow
+    // 8. Admin page is locked (404) from public & sends X-Robots-Tag: noindex, nofollow
     const adminRes = await fetch(`${baseUrl}/admin`);
-    assert.equal(adminRes.status, 200);
+    assert.equal(adminRes.status, 404);
     assert.equal(adminRes.headers.get('x-robots-tag'), 'noindex, nofollow');
   } finally {
     await close();

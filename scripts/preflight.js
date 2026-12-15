@@ -46,7 +46,7 @@ function runPreflight(envOverrides = {}) {
   }
 
   // Verify required public assets exist
-  for (const file of ['index.html', 'admin.html', 'app.js', 'admin.js', 'admin-seo.js', 'group-page.js', 'tailwind-config.js']) {
+  for (const file of ['index.html', 'admin.html', 'catalog-data.js', 'app.js', 'admin.js', 'admin-seo.js', 'group-page.js', 'tailwind-config.js']) {
     if (!fs.existsSync(path.join(rootDir, 'public', file))) {
       issues.push(`Missing required static asset: public/${file}`);
     }

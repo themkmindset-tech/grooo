@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="d6osMlPM9Hy4t1l9mVa6LQFdQB-O9DZmCnGA9Slt5GE">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <title>Join Group Link — Verified WhatsApp Groups &amp; Channels Directory</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/tailwind-config.js"></script>
@@ -20,6 +25,17 @@
       direction: ltr;
       vertical-align: middle;
     }
+    @keyframes jgl-hand-blink {
+      0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+      50% { opacity: 0.25; transform: translateY(-2px) scale(1.18); }
+    }
+    .click-hand-blink {
+      display: inline-block;
+      animation: jgl-hand-blink 1s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .click-hand-blink { animation: none; }
+    }
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -29,10 +45,13 @@
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
       <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
         <a href="#top" class="flex items-center gap-gutter-sm text-light-on-surface hover:text-light-primary transition-colors duration-state-change ease-state-change">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-[#16A34A] to-[#0C5D2B] text-white shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+              <path d="M12 4.5C7.86 4.5 4.5 7.52 4.5 11.25C4.5 13.18 5.4 14.92 6.85 16.14L6 19.2L9.28 17.78C10.13 17.99 11.05 18.1 12 18.1C16.14 18.1 19.5 15.08 19.5 11.35C19.5 7.52 16.14 4.5 12 4.5Z" fill="#FFFFFF" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9.6 12.1L8.6 11.1C7.9 10.4 7.9 9.2 8.6 8.5C9.3 7.8 10.5 7.8 11.2 8.5L12 9.3M14.4 10.5L15.4 11.5C16.1 12.2 16.1 13.4 15.4 14.1C14.7 14.8 13.5 14.8 12.8 14.1L12 13.3M10.5 11.3H13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
           </span>
-          <span class="font-headline text-title-lg">Join Group Link</span>
+          <span class="font-headline text-title-lg">joingrouplink.com</span>
         </a>
 
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
@@ -40,13 +59,9 @@
           <a href="#directory" id="nav-channels" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">Channels</a>
           <a href="/guides/" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">Guides</a>
           <a href="#safety" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">Safety Guide</a>
-          <a href="/admin" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change">Admin Panel</a>
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-          <a href="/admin" class="md:hidden inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
-            Admin
-          </a>
           <button id="open-submit-modal" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_link</span>
             <span>Submit Link</span>
@@ -101,7 +116,7 @@
                 <h2 id="stat-countries" class="font-headline text-headline-md text-light-primary tabular-nums">--</h2>
                 <p class="font-label text-label-md text-light-on-surface">Countries</p>
               </header>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">India, US, UK, UAE &amp; global regions.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">50+ countries: India, US, UK, UAE &amp; global regions.</p>
             </article>
 
             <article class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-gradient-to-b from-light-surface-container-lowest to-light-surface-container-low border border-light-outline-variant">
@@ -169,6 +184,10 @@
                 <option value="Tamil">Tamil</option>
               </select>
 
+              <select id="category-filter" aria-label="Filter by trending category" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-gutter-xs pl-gutter-md pr-8 max-w-[240px] focus:border-light-primary focus:ring-0">
+                <option value="all">All Categories (200+)</option>
+              </select>
+
               <label class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer">
                 <input id="verified-only" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
                 <span class="font-label text-label-md text-light-on-surface">Verified only</span>
@@ -217,6 +236,13 @@
           <!-- SSR_CARDS_PLACEHOLDER -->
         </div>
 
+        <!-- Pagination Load More -->
+        <div id="load-more-wrap" class="hidden justify-center pt-gutter-sm">
+          <button id="load-more-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-outline bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low hover:border-light-primary transition-colors">
+            <span>Load More Communities</span>
+          </button>
+        </div>
+
         <!-- Empty State -->
         <div id="empty-state" class="hidden flex-col items-center justify-center text-center gap-gutter-sm p-section rounded-md bg-light-surface-container-low border border-light-outline-variant">
           <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">search_off</span>
@@ -259,7 +285,7 @@
     <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-gutter-xl">
       <div class="max-w-[1280px] mx-auto px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <span class="font-headline text-title-md text-light-on-surface">Join Group Link</span>
+          <span class="font-headline text-title-md text-light-on-surface">joingrouplink.com</span>
           <p class="font-body text-body-sm text-light-on-surface-variant">
             Global social link directory for WhatsApp, Arattai, Telegram, Discord, Signal &amp; more.
           </p>
@@ -269,7 +295,6 @@
           <a href="#directory" id="footer-channels" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Browse Channels</a>
           <a href="/guides/" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Guides</a>
           <a href="#safety" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Safety Rules</a>
-          <a href="/admin" class="font-label text-label-md text-light-primary hover:underline">Admin Panel</a>
           <span id="footer-last-sweep" class="font-mono text-mono-sm text-light-on-surface-variant">Last sweep: --</span>
         </div>
       </div>
@@ -305,7 +330,7 @@
         <button id="cancel-join-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
           <span>Cancel</span>
         </button>
-        <a id="confirm-join-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
+        <a id="confirm-join-link" href="#" target="_blank" rel="ugc nofollow noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
           <span id="confirm-join-text">Continue to Platform</span>
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
         </a>
@@ -378,7 +403,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <label for="sub-country" class="font-label text-label-md text-light-on-surface">Country / Region</label>
-            <input id="sub-country" type="text" required value="Global" maxlength="60" placeholder="e.g. India, United States, Global" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+            <select id="sub-country" required class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0">
+              <option value="Global">Global</option>
+            </select>
           </div>
           <div class="flex flex-col gap-gutter-xs">
             <label for="sub-language" class="font-label text-label-md text-light-on-surface">Primary Language</label>
@@ -391,21 +418,32 @@
           <textarea id="sub-desc" rows="3" required minlength="10" maxlength="500" placeholder="Describe topics, posting frequency, and community rules..." class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-0"></textarea>
         </div>
 
+        <div id="sub-keywords-wrap" class="flex flex-col gap-2 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low"></div>
+
         <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
           <button id="cancel-submit-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
             <span>Cancel</span>
           </button>
           <button id="submit-form-btn" type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60">
-            <span>Submit for Review</span>
+            <span>Publish Group Link</span>
           </button>
         </div>
       </form>
-      <div id="submit-success" class="hidden p-gutter-md rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-md">
-        Link queued for verification! Active links appear in the directory once checked by an admin.
+      <div id="submit-success" class="hidden p-gutter-md rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-md flex flex-col gap-2">
+        <p id="submit-success-msg">Group link published! Your community is now live in the directory.</p>
+        <div id="submit-growth-kit" class="hidden pt-2 border-t border-light-outline-variant/40 flex flex-col gap-2">
+          <p class="font-label text-label-md">Share to Boost Rank &amp; Verified Badge (paste in your group description):</p>
+          <div class="flex flex-wrap gap-2">
+            <a id="submit-boost-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">Share on WhatsApp</a>
+            <button id="submit-copy-badge" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">Copy Verified Badge</button>
+          </div>
+          <p id="submit-badge-preview" class="font-mono text-[11px] break-all opacity-90"></p>
+        </div>
       </div>
     </div>
   </div>
 
+  <script src="/catalog-data.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

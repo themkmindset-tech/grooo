@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const net = require('node:net');
+const { TRENDING_CATEGORIES, normalizeKeywords } = require('../public/catalog-data');
 
 const ALLOWED_PLATFORMS = [
   'WhatsApp',
@@ -16,14 +17,7 @@ const ALLOWED_PLATFORMS = [
 
 const ALLOWED_TYPES = ['Group', 'Channel'];
 
-const ALLOWED_CATEGORIES = [
-  'Jobs & Hiring',
-  'Tech & Dev',
-  'Education & Study',
-  'Finance & Business',
-  'Deals & Shopping',
-  'News & Local'
-];
+const ALLOWED_CATEGORIES = TRENDING_CATEGORIES;
 
 const ALLOWED_STATUSES = ['active', 'pending', 'rejected', 'archived'];
 
@@ -233,13 +227,15 @@ function validateListingPayload(body, { isAdmin = false } = {}) {
 
   const state = cleanText(body?.state || '', 60) || null;
   const city = cleanText(body?.city || '', 60) || null;
+  const keywordsList = normalizeKeywords(body?.keywords);
+  const keywords = keywordsList.join(', ');
 
   const description = cleanText(body?.description, 500) || (isAdmin ? '' : 'Community-submitted invite link awaiting verification.');
   if (description.length < 10) {
     errors.push({ field: 'description', message: 'Description must be at least 10 characters.' });
   }
 
-  let status = 'pending';
+  let status = 'active';
   let verified = 0;
   if (isAdmin) {
     const rawStatus = cleanText(body?.status, 20) || 'active';
@@ -265,6 +261,8 @@ function validateListingPayload(body, { isAdmin = false } = {}) {
       country,
       state,
       city,
+      keywords,
+      keywordsList,
       language,
       url: urlCheck.value,
       description,

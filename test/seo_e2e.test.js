@@ -128,6 +128,32 @@ test('End-to-end SEO suite: Editorial Guides, UGC Reviews, Link Sweep, Draft Gen
     const groupHtml = await (await fetch(`${baseUrl}${groupRow.canonical_path}`)).text();
     assert.ok(groupHtml.includes('Ananya'));
     assert.ok(groupHtml.includes('"@type":"AggregateRating"'));
+    assert.ok(groupHtml.includes('rel="ugc nofollow noopener noreferrer"'));
+
+    // 3b. Unverified public submission stays noindex until automated link check or engagement/verify
+    const ugcRes = await fetch(`${baseUrl}/api/v1/listings/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Fresh Unverified Study Circle',
+        url: 'https://chat.whatsapp.com/UnverifiedCircle01',
+        platform: 'WhatsApp',
+        type: 'Group',
+        category: 'Education & Study',
+        country: 'India',
+        language: 'English',
+        description: 'Peer study circle awaiting initial verification.'
+      })
+    });
+    assert.equal(ugcRes.status, 201);
+    const ugcId = (await ugcRes.json()).data.listing.id;
+    assert.equal((await fetch(`${baseUrl}/api/v1/admin/listings/${ugcId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ action: 'approve' })
+    })).status, 200);
+    const ugcDetailHtml = await (await fetch(`${baseUrl}/group/fresh-unverified-study-circle-${ugcId}/`)).text();
+    assert.ok(ugcDetailHtml.includes('<meta name="robots" content="noindex, follow">'));
 
     // 4. Admin creates SEO page, runs Draft Generator, and imports GSC metrics
     const createSeoRes = await fetch(`${baseUrl}/api/v1/admin/seo/pages`, {
@@ -205,6 +231,126 @@ test('End-to-end SEO suite: Editorial Guides, UGC Reviews, Link Sweep, Draft Gen
     assert.equal(artRes.status, 201);
     const newGuideRes = await fetch(`${baseUrl}/guides/best-study-groups-for-competitive-exams/`);
     assert.equal(newGuideRes.status, 200);
+
+    // 7. Batch 1 (10 WhatsApp SEO + GEO + AdSense articles), table rendering, and root-slug 301 canonical aliases
+    const batch1Slugs = [
+      'find-best-whatsapp-groups-india',
+      'whatsapp-groups-for-students',
+      'whatsapp-groups-for-job-updates-india',
+      'whatsapp-groups-for-business-owners',
+      'how-to-join-whatsapp-group-link',
+      'how-to-create-whatsapp-group',
+      'whatsapp-group-safety-tips',
+      'whatsapp-groups-for-coding-programming',
+      'tamil-nadu-whatsapp-groups',
+      'how-to-grow-whatsapp-community'
+    ];
+    for (const slug of batch1Slugs) {
+      const rootRes = await fetch(`${baseUrl}/${slug}/`, { redirect: 'manual' });
+      assert.equal(rootRes.status, 301, `Expected root slug /${slug}/ to 301 redirect`);
+      assert.equal(rootRes.headers.get('location'), `https://joingrouplinks.in/guides/${slug}/`);
+
+      const guideRes = await fetch(`${baseUrl}/guides/${slug}/`);
+      assert.equal(guideRes.status, 200);
+      const guideHtml = await guideRes.text();
+      assert.ok(guideHtml.includes('Quick Answer'), `Missing GEO Quick Answer on ${slug}`);
+      assert.ok(guideHtml.includes('"@type":"Article"'));
+      assert.ok(guideHtml.includes('"@type":"FAQPage"'));
+      assert.ok(guideHtml.includes('id="guide-ad-top"'));
+      assert.ok(guideHtml.includes('id="guide-ad-bottom"'));
+      if (slug === 'find-best-whatsapp-groups-india' || slug === 'whatsapp-groups-for-coding-programming' || slug === 'how-to-grow-whatsapp-community') {
+        assert.ok(guideHtml.includes('<table'), `Expected rendered Markdown table on ${slug}`);
+      }
+    }
+    const updatedSitemap = await (await fetch(`${baseUrl}/sitemap-guides.xml`)).text();
+    assert.ok(updatedSitemap.includes('https://joingrouplinks.in/guides/find-best-whatsapp-groups-india/'));
+    assert.ok(updatedSitemap.includes('https://joingrouplinks.in/guides/how-to-grow-whatsapp-community/'));
+
+    // 8. Batch 2 (10 Telegram SEO + GEO + AdSense articles) & root-slug 301 canonical aliases
+    const batch2Slugs = [
+      'best-telegram-groups-india',
+      'telegram-groups-for-students',
+      'telegram-channels-government-jobs-india',
+      'telegram-groups-it-jobs-software-developers',
+      'telegram-groups-vs-channels',
+      'how-to-join-telegram-groups-safely',
+      'telegram-groups-for-business-owners',
+      'telegram-groups-programming-ai',
+      'tamil-nadu-telegram-groups',
+      'telegram-privacy-security-tips'
+    ];
+    for (const slug of batch2Slugs) {
+      const rootRes = await fetch(`${baseUrl}/${slug}/`, { redirect: 'manual' });
+      assert.equal(rootRes.status, 301, `Expected root slug /${slug}/ to 301 redirect`);
+      assert.equal(rootRes.headers.get('location'), `https://joingrouplinks.in/guides/${slug}/`);
+
+      const guideRes = await fetch(`${baseUrl}/guides/${slug}/`);
+      assert.equal(guideRes.status, 200);
+      const guideHtml = await guideRes.text();
+      assert.ok(guideHtml.includes('Quick Answer'), `Missing GEO Quick Answer on ${slug}`);
+      assert.ok(guideHtml.includes('"@type":"Article"'));
+      assert.ok(guideHtml.includes('"@type":"FAQPage"'));
+      assert.ok(guideHtml.includes('id="guide-ad-top"'));
+      assert.ok(guideHtml.includes('id="guide-ad-bottom"'));
+    }
+    assert.ok(updatedSitemap.includes('https://joingrouplinks.in/guides/best-telegram-groups-india/'));
+    assert.ok(updatedSitemap.includes('https://joingrouplinks.in/guides/telegram-privacy-security-tips/'));
+
+    // 9. Pillar guide (/whatsapp-group-links-2027/ -> /guides/whatsapp-group-links-2027/) & supporting URL 301 aliases
+    const pillarAlias = await fetch(`${baseUrl}/whatsapp-group-links-2027/`, { redirect: 'manual' });
+    assert.equal(pillarAlias.status, 301);
+    assert.equal(pillarAlias.headers.get('location'), 'https://joingrouplinks.in/guides/whatsapp-group-links-2027/');
+
+    const pillarRes = await fetch(`${baseUrl}/guides/whatsapp-group-links-2027/`);
+    assert.equal(pillarRes.status, 200);
+    const pillarHtml = await pillarRes.text();
+    assert.ok(pillarHtml.includes('10,000+ Active WhatsApp Group Links 2027'));
+    assert.ok(pillarHtml.includes('Quick Answer'));
+    assert.ok(pillarHtml.includes('"@type":"Article"'));
+    assert.ok(pillarHtml.includes('"@type":"FAQPage"'));
+    assert.ok(pillarHtml.includes('<table'));
+    assert.ok(updatedSitemap.includes('https://joingrouplinks.in/guides/whatsapp-group-links-2027/'));
+
+    const rulesAlias = await fetch(`${baseUrl}/whatsapp-group-links-rules/`, { redirect: 'manual' });
+    assert.equal(rulesAlias.status, 301);
+    assert.equal(rulesAlias.headers.get('location'), 'https://joingrouplinks.in/guides/whatsapp-group-safety-tips/');
+
+    const submitAlias = await fetch(`${baseUrl}/submit-whatsapp-group/`, { redirect: 'manual' });
+    assert.equal(submitAlias.status, 301);
+    assert.equal(submitAlias.headers.get('location'), 'https://joingrouplinks.in/?submit=1');
+
+    // Hub pages render dynamic live stats and data-driven localized FAQs
+    const indiaHubHtml = await (await fetch(`${baseUrl}/india/`)).text();
+    assert.ok(indiaHubHtml.includes('id="hub-live-stats"'));
+    assert.ok(indiaHubHtml.includes('Currently tracking'));
+    assert.ok(indiaHubHtml.includes('Which platforms host the most communities in'));
+
+    // 10. Category A (Articles 2-10 from 2027 Master Plan) + root-slug 301 canonical aliases
+    const catASlugs = [
+      'active-whatsapp-groups',
+      'best-whatsapp-groups-india',
+      'free-whatsapp-group-links',
+      'new-whatsapp-group-links',
+      'public-whatsapp-groups',
+      'whatsapp-group-links-guide',
+      'how-to-join-whatsapp-groups',
+      'create-whatsapp-group',
+      'submit-whatsapp-group-link'
+    ];
+    for (const slug of catASlugs) {
+      const rootRes = await fetch(`${baseUrl}/${slug}/`, { redirect: 'manual' });
+      assert.equal(rootRes.status, 301, `Expected /${slug}/ to 301 redirect`);
+      assert.equal(rootRes.headers.get('location'), `https://joingrouplinks.in/guides/${slug}/`);
+
+      const res = await fetch(`${baseUrl}/guides/${slug}/`);
+      assert.equal(res.status, 200);
+      const html = await res.text();
+      assert.ok(html.includes('Quick Answer'), `Missing Quick Answer on ${slug}`);
+      assert.ok(html.includes('"@type":"Article"'));
+      assert.ok(html.includes('"@type":"FAQPage"'));
+      assert.ok(html.includes('id="guide-ad-top"'));
+      assert.ok(html.includes('id="guide-ad-bottom"'));
+    }
   } finally {
     await close();
   }

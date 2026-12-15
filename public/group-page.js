@@ -1,6 +1,78 @@
 'use strict';
 
 (() => {
+  // Initialize any Google AdSense <ins class="adsbygoogle"> slots cleanly without inline scripts
+  const adSlots = document.querySelectorAll('ins.adsbygoogle');
+  if (adSlots.length > 0) {
+    adSlots.forEach(() => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {
+        // Ignore AdSense initialization errors when blocked or offline
+      }
+    });
+  }
+
+  function smoothScrollTo(targetId) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const scrollPairs = [
+    ['go-to-step-2-btn', 'step-2-join'],
+    ['sidebar-step-2-btn', 'step-2-join'],
+    ['rail-step-2-btn', 'step-2-join'],
+    ['rail-step-1-btn', 'step-1-box']
+  ];
+  for (const [triggerId, targetId] of scrollPairs) {
+    const el = document.getElementById(triggerId);
+    if (el) {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        smoothScrollTo(targetId);
+      });
+    }
+  }
+
+  const progressBar = document.getElementById('rail-progress-bar');
+  const railStep2 = document.getElementById('rail-step-2-btn');
+  function updateScrollProgress() {
+    if (!progressBar) return;
+    const doc = document.documentElement;
+    const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / scrollable));
+    const pct = Math.max(15, Math.round(ratio * 100));
+    progressBar.style.height = `${pct}%`;
+    if (railStep2) {
+      if (ratio >= 0.65) {
+        railStep2.classList.add('ring-2', 'ring-light-primary');
+      } else {
+        railStep2.classList.remove('ring-2', 'ring-light-primary');
+      }
+    }
+  }
+  if (progressBar) {
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    updateScrollProgress();
+  }
+
+  const copyBadgeBtn = document.getElementById('copy-badge-btn');
+  const copyBadgeStatus = document.getElementById('copy-badge-status');
+  if (copyBadgeBtn && copyBadgeStatus) {
+    copyBadgeBtn.addEventListener('click', async () => {
+      const badgeText = copyBadgeBtn.getAttribute('data-badge-text') || '';
+      if (!badgeText) return;
+      try {
+        await navigator.clipboard?.writeText(badgeText);
+        copyBadgeStatus.textContent = 'Verified badge snippet copied! Paste it in your group description.';
+      } catch {
+        copyBadgeStatus.textContent = badgeText;
+      }
+      copyBadgeStatus.classList.remove('hidden');
+    });
+  }
+
   const joinLink = document.getElementById('detail-join-link');
   if (joinLink) {
     joinLink.addEventListener('click', () => {

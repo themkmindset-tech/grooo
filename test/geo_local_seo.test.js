@@ -39,7 +39,7 @@ function startGeoLocalTestApp() {
 }
 
 test('GEO + Local SEO: Tamil Nadu/Chennai hubs, Quick Answer boxes, llms.txt, and 50-topic draft pipeline', async () => {
-  const { baseUrl, close } = await startGeoLocalTestApp();
+  const { baseUrl, db, close } = await startGeoLocalTestApp();
   try {
     // 1. Tamil Nadu, Chennai & /tamil-whatsapp-groups/ are indexable with GEO Quick Answer & FAQPage
     for (const hub of ['/india/tamil-nadu/', '/india/tamil-nadu/chennai/', '/tamil-whatsapp-groups/']) {
@@ -105,6 +105,49 @@ test('GEO + Local SEO: Tamil Nadu/Chennai hubs, Quick Answer boxes, llms.txt, an
     assert.ok(guideHtml.includes('aria-label="Quick Answer"'));
     assert.ok(guideHtml.includes('"@type":"FAQPage"'));
     assert.ok(guideHtml.includes('"@type":"Article"'));
+
+    // 5. Native Tamil script page (/ta/india/tamil-nadu/) + hreflang pairing
+    const taRes = await fetch(`${baseUrl}/ta/india/tamil-nadu/`);
+    assert.equal(taRes.status, 200);
+    const taHtml = await taRes.text();
+    assert.ok(taHtml.includes('<html lang="ta">'));
+    assert.ok(taHtml.includes('hreflang="ta-IN"'));
+    assert.ok(taHtml.includes('hreflang="en-IN"'));
+    assert.ok(taHtml.includes('அடிக்கடி கேட்கப்படும் கேள்விகள்'));
+
+    // Hyper-local TN industrial hubs render safely as noindex, follow below threshold
+    for (const hub of ['/india/tamil-nadu/chennai/it-jobs/', '/india/tamil-nadu/tiruppur/', '/india/tamil-nadu/hosur/', '/ta/tnpsc/']) {
+      const r = await fetch(`${baseUrl}${hub}`);
+      assert.equal(r.status, 200);
+      const h = await r.text();
+      assert.ok(h.includes('<meta name="robots" content="noindex, follow">'), `Expected ${hub} to gate below threshold`);
+    }
+
+    // 6. Admin Growth Loop: referral bump /r/:id & detail widget
+    const refRes = await fetch(`${baseUrl}/r/2`, { redirect: 'manual' });
+    assert.equal(refRes.status, 302);
+    const bumpedRow = db.prepare('SELECT bump_score, canonical_path FROM listings WHERE id = 2').get();
+    assert.equal(bumpedRow.bump_score, 1);
+    assert.equal(refRes.headers.get('location'), `https://joingrouplinks.in${bumpedRow.canonical_path}`);
+    const detailHtml = await (await fetch(`${baseUrl}${bumpedRow.canonical_path}`)).text();
+    assert.ok(detailHtml.includes('id="admin-growth-box"'));
+
+    // 7. Auto-hide dead link after 3 reports
+    const targetListingId = 3;
+    for (let i = 1; i <= 3; i++) {
+      const rep = await fetch(`${baseUrl}/api/v1/listings/${targetListingId}/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `198.51.100.${i}` },
+        body: JSON.stringify({ reason: 'Expired invite link' })
+      });
+      assert.equal(rep.status, 200);
+      const repJson = await rep.json();
+      assert.equal(repJson.data.autoHidden, i === 3);
+    }
+    const hiddenRow = db.prepare('SELECT status, index_status, report_count FROM listings WHERE id = ?').get(targetListingId);
+    assert.equal(hiddenRow.status, 'archived');
+    assert.equal(hiddenRow.index_status, 'noindex');
+    assert.equal(hiddenRow.report_count, 3);
   } finally {
     await close();
   }

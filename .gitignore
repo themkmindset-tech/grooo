@@ -2,4 +2,8 @@ node_modules/
 data/
 .env
 .secret
+.vercel/
 *.log
+
+.vercel
+.env*

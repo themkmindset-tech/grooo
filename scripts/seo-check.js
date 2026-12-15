@@ -81,7 +81,7 @@ function inspectHtml(route, res, html) {
       const res = await fetch(baseUrl + r, { redirect: 'manual' });
       const html = await res.text();
       results.push(inspectHtml(r, res, html));
-      if (res.status === 200 && r !== '/admin') {
+      if (res.status === 200) {
         for (const m of html.matchAll(/<a[^>]+href="(\/[^"#?]*)"/gi)) {
           internalLinks.add(m[1]);
         }

@@ -50,12 +50,14 @@ test('Full public directory & admin CRUD lifecycle', async () => {
     assert.equal(listJson.success, true);
     assert.ok(listJson.data.items.length >= 3);
     assert.ok(listJson.data.items.every((i) => i.type === 'Channel' && i.status === 'active'));
+    assert.ok(listJson.data.stats.totalActive >= 1000, `Expected >= 1000 active links, got ${listJson.data.stats.totalActive}`);
+    assert.ok(listJson.data.stats.countriesCount >= 50, `Expected >= 50 countries, got ${listJson.data.stats.countriesCount}`);
 
     // 2. Unauthenticated admin access is rejected
     const unauthRes = await fetch(`${baseUrl}/api/v1/admin/listings`);
     assert.equal(unauthRes.status, 401);
 
-    // 3. Public submission creates a pending listing (not visible in active directory yet)
+    // 3. Public submission auto-publishes immediately as active listing
     const submitRes = await fetch(`${baseUrl}/api/v1/listings/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -73,7 +75,11 @@ test('Full public directory & admin CRUD lifecycle', async () => {
     assert.equal(submitRes.status, 201);
     const submitJson = await submitRes.json();
     const submittedId = submitJson.data.listing.id;
-    assert.equal(submitJson.data.listing.status, 'pending');
+    assert.equal(submitJson.data.listing.status, 'active');
+
+    const liveSearchRes = await fetch(`${baseUrl}/api/v1/listings?q=Node.js+Builders+Guild`);
+    const liveSearchJson = await liveSearchRes.json();
+    assert.ok(liveSearchJson.data.items.some((item) => item.id === submittedId));
 
     // Duplicate URL returns 409
     const dupRes = await fetch(`${baseUrl}/api/v1/listings/submit`, {
@@ -222,13 +228,128 @@ test('Full public directory & admin CRUD lifecycle', async () => {
       body: JSON.stringify({ username: 'admin', password: 'TestAdminPassword123!' })
     });
     assert.equal(loginRes.status, 200);
+    const reloginCookie = loginRes.headers.get('set-cookie').split(';')[0];
 
-    // 11. HTML pages serve cleanly
-    const indexHtml = await fetch(`${baseUrl}/`);
-    assert.equal(indexHtml.status, 200);
-    const adminHtml = await fetch(`${baseUrl}/admin`);
-    assert.equal(adminHtml.status, 200);
+    // 11. Public homepage hides admin links & /admin is locked (404) for unauthenticated users
+    const indexRes = await fetch(`${baseUrl}/`);
+    assert.equal(indexRes.status, 200);
+    const indexHtml = await indexRes.text();
+    assert.equal(indexHtml.includes('href="/admin"'), false);
+
+    const lockedAdminRes = await fetch(`${baseUrl}/admin`);
+    assert.equal(lockedAdminRes.status, 404);
+    assert.equal(lockedAdminRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+    const lockedAdminScript = await fetch(`${baseUrl}/admin.js`);
+    assert.equal(lockedAdminScript.status, 404);
+
+    const authedAdminRes = await fetch(`${baseUrl}/admin`, {
+      headers: { Cookie: reloginCookie }
+    });
+    assert.equal(authedAdminRes.status, 200);
   } finally {
     await close();
+  }
+});
+
+test('6-month retention deletes expired listings from SQLite and shows Posted X weeks ago everywhere', async () => {
+  const { pruneExpiredListings } = require('../src/db');
+  const app = createApp({
+    rootDir: path.resolve(__dirname, '..'),
+    nodeEnv: 'test',
+    port: 0,
+    host: '127.0.0.1',
+    dbPath: ':memory:',
+    sessionSecret: 'test-session-secret-with-at-least-32-chars',
+    sessionTtlMs: 3600_000,
+    cookieSecure: false,
+    corsOrigin: '',
+    adminUsername: 'admin',
+    adminPassword: 'TestAdminPassword123!',
+    maxBodyBytes: 64 * 1024,
+    seedOnBoot: true
+  });
+
+  await new Promise((resolve) => app.server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${app.server.address().port}`;
+
+  try {
+    // 1. Fresh listings carry expiresAt (~180 days out) and postedWeeksAgo
+    const listRes = await fetch(`${baseUrl}/api/v1/listings?limit=5`);
+    assert.equal(listRes.status, 200);
+    const listJson = await listRes.json();
+    const first = listJson.data.items[0];
+    assert.match(first.postedWeeksAgo, /^Posted \d+ weeks? ago$/);
+    assert.ok(first.expiresAt);
+    const daysRemaining = (Date.parse(first.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000);
+    assert.ok(daysRemaining >= 175 && daysRemaining <= 181, `Expected ~180d TTL, got ${daysRemaining}`);
+
+    // 2. Backdate a listing's created_at by 21 days -> "Posted 3 weeks ago" in API, homepage SSR, and detail HTML
+    const threeWeeksAgo = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000 - 60_000).toISOString();
+    app.db.prepare('UPDATE listings SET created_at = ? WHERE id = ?').run(threeWeeksAgo, first.id);
+
+    const agedApiRes = await fetch(`${baseUrl}/api/v1/listings?limit=50`);
+    const agedApiJson = await agedApiRes.json();
+    const agedItem = agedApiJson.data.items.find((item) => item.id === first.id);
+    assert.equal(agedItem.postedWeeksAgo, 'Posted 3 weeks ago');
+
+    const homeRes = await fetch(`${baseUrl}/`);
+    assert.equal(homeRes.status, 200);
+    const homeHtml = await homeRes.text();
+    assert.ok(homeHtml.includes('Posted 3 weeks ago'));
+
+    const detailRes = await fetch(`${baseUrl}${first.canonicalPath}`);
+    assert.equal(detailRes.status, 200);
+    const detailHtml = await detailRes.text();
+    assert.ok(detailHtml.includes('Posted 3 weeks ago'));
+    assert.ok(detailHtml.includes('Active Retention'));
+
+    // 3. Listing older than 6 months (expires_at <= now) is deleted from SQLite database
+    const loginRes = await fetch(`${baseUrl}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'admin', password: 'TestAdminPassword123!' })
+    });
+    assert.equal(loginRes.status, 200);
+    const cookieHeader = loginRes.headers.get('set-cookie').split(';')[0];
+
+    const createRes = await fetch(`${baseUrl}/api/v1/admin/listings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+      body: JSON.stringify({
+        title: 'Expired Test Community 6M',
+        url: 'https://chat.whatsapp.com/ExpiredSixMonths999',
+        platform: 'WhatsApp',
+        type: 'Group',
+        category: 'Tech & Dev',
+        country: 'India',
+        language: 'English',
+        status: 'active',
+        verified: true,
+        description: 'Testing automatic removal from database after 6 months.'
+      })
+    });
+    assert.equal(createRes.status, 201);
+    const created = (await createRes.json()).data.listing;
+
+    const pastIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    app.db.prepare('UPDATE listings SET expires_at = ? WHERE id = ?').run(pastIso, created.id);
+
+    const pruneRes = await fetch(`${baseUrl}/api/v1/admin/seo/prune-expired`, {
+      method: 'POST',
+      headers: { Cookie: cookieHeader }
+    });
+    assert.equal(pruneRes.status, 200);
+    const pruneJson = await pruneRes.json();
+    assert.equal(pruneJson.data.deletedCount, 1);
+
+    const dbRow = app.db.prepare('SELECT * FROM listings WHERE id = ?').get(created.id);
+    assert.equal(dbRow, undefined, 'Expired listing must be removed from SQLite database');
+
+    const goneDetail = await fetch(`${baseUrl}${created.canonicalPath}`);
+    assert.equal(goneDetail.status, 404);
+    assert.equal(pruneExpiredListings(app.db), 0);
+  } finally {
+    await app.close();
   }
 });

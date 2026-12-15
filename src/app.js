@@ -4,7 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const crypto = require('node:crypto');
-const { openDatabase, runMigrations, seedListingsIfEmpty, bootstrapAdminFromEnv } = require('./db');
+const {
+  openDatabase,
+  runMigrations,
+  seedListingsIfEmpty,
+  bootstrapAdminFromEnv,
+  computeExpiryIso,
+  pruneExpiredListings
+} = require('./db');
+const { normalizeKeywords, formatPostedWeeksAgo } = require('../public/catalog-data');
 const {
   SESSION_COOKIE_NAME,
   hashPassword,
@@ -57,6 +65,11 @@ const {
 const { runLinkSweep } = require('./link-checker');
 const { seedContentTopics, generateGeoDraftFromTopic } = require('./seo-topics');
 const logger = require('./logger');
+
+const PUBLIC_HTML_CACHE = 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400';
+const PUBLIC_XML_CACHE = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
+const PUBLIC_STATIC_CACHE = 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400';
+const PUBLIC_API_CACHE = 'public, max-age=30, s-maxage=300, stale-while-revalidate=3600';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -164,14 +177,20 @@ function serializeListing(row) {
     country: row.country,
     state: row.state || null,
     city: row.city || null,
+    keywords: row.keywords || '',
+    keywordsList: normalizeKeywords(row.keywords || ''),
     language: row.language,
     url: row.url,
     description: row.description,
     status: row.status,
     verified: Boolean(row.verified),
     reportCount: row.report_count,
+    bumpScore: row.bump_score || 0,
+    checkedToday: !Number.isNaN(Date.parse(row.last_checked_at)) && Date.now() - Date.parse(row.last_checked_at) <= 86_400_000,
     lastCheckedAt: row.last_checked_at,
     checked: formatRelativeTime(row.last_checked_at),
+    postedWeeksAgo: formatPostedWeeksAgo(row.created_at),
+    expiresAt: row.expires_at || computeExpiryIso(row.last_checked_at || row.created_at),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
@@ -187,6 +206,15 @@ function createApp(config) {
     seedContentTopics(db);
   }
   backfillListingSlugs(db);
+  pruneExpiredListings(db);
+  let lastPruneMs = Date.now();
+  function maybePruneExpired() {
+    const nowMs = Date.now();
+    if (nowMs - lastPruneMs >= 60_000) {
+      lastPruneMs = nowMs;
+      pruneExpiredListings(db);
+    }
+  }
   bootstrapAdminFromEnv(db, {
     username: config.adminUsername,
     password: config.adminPassword
@@ -208,6 +236,35 @@ function createApp(config) {
       JSON.stringify(details),
       new Date().toISOString()
     );
+  }
+
+  function getAdminUnlockDigest(secret) {
+    return crypto.createHmac('sha256', secret).update('jgl_admin_unlock_v1').digest('hex');
+  }
+
+  function isValidAdminAccessKey(provided, expected) {
+    if (!provided || !expected) return false;
+    const a = Buffer.from(String(provided), 'utf8');
+    const b = Buffer.from(String(expected), 'utf8');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
+
+  function hasAdminAccess(req) {
+    if (getAuthSession(req)) return true;
+    if (config.adminAccessKey) {
+      const headerKey = req.headers['x-admin-access-key'];
+      if (headerKey && isValidAdminAccessKey(headerKey, config.adminAccessKey)) {
+        return true;
+      }
+      const cookies = parseCookies(req.headers.cookie);
+      const unlockCookie = cookies.jgl_admin_unlock;
+      const expectedDigest = getAdminUnlockDigest(config.sessionSecret);
+      if (unlockCookie && isValidAdminAccessKey(unlockCookie, expectedDigest)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function getAuthSession(req) {
@@ -264,9 +321,22 @@ function createApp(config) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    const hasAdsense = Boolean(config.adsenseClient);
+    const scriptSrc = hasAdsense
+      ? "script-src 'self' https://cdn.tailwindcss.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google"
+      : "script-src 'self' https://cdn.tailwindcss.com";
+    const imgSrc = hasAdsense
+      ? "img-src 'self' data: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com"
+      : "img-src 'self' data:";
+    const connectSrc = hasAdsense
+      ? "connect-src 'self' https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google"
+      : "connect-src 'self'";
+    const frameSrc = hasAdsense
+      ? "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.google.com"
+      : "frame-src 'none'";
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+      `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; ${imgSrc}; ${connectSrc}; ${frameSrc}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';`
     );
     if (config.nodeEnv === 'production' && config.cookieSecure) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -308,7 +378,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'text/plain; charset=utf-8',
         'Content-Length': Buffer.byteLength(txt),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(txt);
       return true;
@@ -323,7 +393,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'text/plain; charset=utf-8',
         'Content-Length': Buffer.byteLength(txt),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(txt);
       return true;
@@ -335,7 +405,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -357,7 +427,47 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
+      });
+      res.end(xml);
+      return true;
+    }
+
+    if (pathname === '/sitemap-cities.xml') {
+      const indexableLocationPages = getIndexableSeoPages(db).filter(({ page }) =>
+        ['country', 'state', 'city'].includes(page.page_type)
+      );
+      const entries = indexableLocationPages.map(({ page }) => ({
+        loc: `${baseUrl}${page.slug_path}`,
+        lastmod: page.updated_at,
+        changefreq: 'daily',
+        priority: page.page_type === 'country' ? '0.9' : '0.8'
+      }));
+      const xml = buildSitemapUrlSetXml(entries);
+      res.writeHead(200, {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Content-Length': Buffer.byteLength(xml),
+        'Cache-Control': PUBLIC_XML_CACHE
+      });
+      res.end(xml);
+      return true;
+    }
+
+    if (pathname === '/sitemap-categories.xml') {
+      const indexableCatPages = getIndexableSeoPages(db).filter(({ page }) =>
+        ['category', 'language', 'platform', 'intent'].includes(page.page_type)
+      );
+      const entries = indexableCatPages.map(({ page }) => ({
+        loc: `${baseUrl}${page.slug_path}`,
+        lastmod: page.updated_at,
+        changefreq: 'daily',
+        priority: '0.8'
+      }));
+      const xml = buildSitemapUrlSetXml(entries);
+      res.writeHead(200, {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Content-Length': Buffer.byteLength(xml),
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -374,7 +484,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/rss+xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -392,7 +502,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -409,7 +519,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/rss+xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -427,7 +537,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -444,7 +554,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'application/rss+xml; charset=utf-8',
         'Content-Length': Buffer.byteLength(xml),
-        'Cache-Control': 'public, max-age=300'
+        'Cache-Control': PUBLIC_XML_CACHE
       });
       res.end(xml);
       return true;
@@ -456,6 +566,32 @@ function createApp(config) {
         success: dbOk?.ok === 1,
         data: { status: dbOk?.ok === 1 ? 'ok' : 'degraded' }
       });
+      return true;
+    }
+
+    // Admin referral bump redirect (/r/:id -> /group/<slug>/)
+    const referralMatch = pathname.match(/^\/r\/(\d+)\/?$/);
+    if (referralMatch) {
+      const listingId = Number(referralMatch[1]);
+      const listing = db.prepare('SELECT id, canonical_path, status FROM listings WHERE id = ?').get(listingId);
+      if (!listing) {
+        const html404 = renderNotFoundHtml({ baseUrl, requestedPath: pathname });
+        res.writeHead(404, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': Buffer.byteLength(html404),
+          'X-Robots-Tag': 'noindex, nofollow'
+        });
+        res.end(html404);
+        return true;
+      }
+      const ip = getClientIp(req, config.trustProxy);
+      const rl = reportLimiter.check(`ref:${listingId}:${ip}`);
+      if (rl.allowed && listing.status === 'active') {
+        db.prepare('UPDATE listings SET bump_score = bump_score + 1 WHERE id = ?').run(listingId);
+      }
+      const targetPath = listing.canonical_path || `/group/${listing.id}/`;
+      res.writeHead(302, { Location: `${baseUrl}${targetPath}`, 'X-Robots-Tag': 'noindex, nofollow' });
+      res.end();
       return true;
     }
 
@@ -507,12 +643,19 @@ function createApp(config) {
         reviews,
         relatedListings,
         relatedPages,
-        formatRelativeTime
+        formatRelativeTime,
+        adsense: {
+          clientId: config.adsenseClient,
+          slotTop: config.adsenseSlotTop,
+          slotMid: config.adsenseSlotMid,
+          slotPreJoin: config.adsenseSlotPreJoin,
+          slotSidebar: config.adsenseSlotSidebar
+        }
       });
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Length': Buffer.byteLength(html),
-        'Cache-Control': 'no-cache'
+        'Cache-Control': PUBLIC_HTML_CACHE
       });
       res.end(html);
       return true;
@@ -533,7 +676,7 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Length': Buffer.byteLength(html),
-        'Cache-Control': 'no-cache'
+        'Cache-Control': PUBLIC_HTML_CACHE
       });
       res.end(html);
       return true;
@@ -573,11 +716,21 @@ function createApp(config) {
         .prepare("SELECT * FROM articles WHERE status = 'published' AND id != ? ORDER BY published_at DESC LIMIT 2")
         .all(article.id);
       const relatedPages = getRelatedSeoPages(db, '/guides/');
-      const html = renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedPages });
+      const html = renderGuideDetailPageHtml({
+        baseUrl,
+        article,
+        relatedArticles,
+        relatedPages,
+        adsense: {
+          clientId: config.adsenseClient,
+          slotTop: config.adsenseSlotTop,
+          slotMid: config.adsenseSlotMid
+        }
+      });
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Length': Buffer.byteLength(html),
-        'Cache-Control': 'no-cache'
+        'Cache-Control': PUBLIC_HTML_CACHE
       });
       res.end(html);
       return true;
@@ -605,10 +758,51 @@ function createApp(config) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Length': Buffer.byteLength(html),
-        'Cache-Control': 'no-cache'
+        'Cache-Control': PUBLIC_HTML_CACHE
       });
       res.end(html);
       return true;
+    }
+
+    // Supporting SEO & legacy guide path redirects
+    const supportingAliases = {
+      '/whatsapp-group-links': '/whatsapp-groups/',
+      '/whatsapp-group-links/': '/whatsapp-groups/',
+      '/education-whatsapp-group-links': '/education-whatsapp-groups/',
+      '/education-whatsapp-group-links/': '/education-whatsapp-groups/',
+      '/job-whatsapp-group-links': '/jobs-whatsapp-groups/',
+      '/job-whatsapp-group-links/': '/jobs-whatsapp-groups/',
+      '/business-whatsapp-group-links': '/business-whatsapp-groups/',
+      '/business-whatsapp-group-links/': '/business-whatsapp-groups/',
+      '/technology-whatsapp-group-links': '/tech-whatsapp-groups/',
+      '/technology-whatsapp-group-links/': '/tech-whatsapp-groups/',
+      '/chennai-whatsapp-groups': '/india/tamil-nadu/chennai/',
+      '/chennai-whatsapp-groups/': '/india/tamil-nadu/chennai/',
+      '/bengaluru-whatsapp-groups': '/india/',
+      '/bengaluru-whatsapp-groups/': '/india/',
+      '/whatsapp-group-links-rules': '/guides/whatsapp-group-safety-tips/',
+      '/whatsapp-group-links-rules/': '/guides/whatsapp-group-safety-tips/',
+      '/submit-whatsapp-group': '/?submit=1',
+      '/submit-whatsapp-group/': '/?submit=1'
+    };
+    if (Object.prototype.hasOwnProperty.call(supportingAliases, pathname)) {
+      res.writeHead(301, { Location: `${baseUrl}${supportingAliases[pathname]}` });
+      res.end();
+      return true;
+    }
+
+    // Root-slug 301 alias for published articles (e.g. /find-best-whatsapp-groups-india/ -> /guides/find-best-whatsapp-groups-india/)
+    const rootArticleMatch = pathname.match(/^\/([a-z0-9-]+)\/?$/);
+    if (rootArticleMatch) {
+      const aliasSlug = rootArticleMatch[1];
+      const aliasArticle = db
+        .prepare("SELECT slug FROM articles WHERE slug = ? AND status = 'published'")
+        .get(aliasSlug);
+      if (aliasArticle) {
+        res.writeHead(301, { Location: `${baseUrl}/guides/${aliasArticle.slug}/` });
+        res.end();
+        return true;
+      }
     }
 
     return false;
@@ -618,7 +812,38 @@ function createApp(config) {
     const urlPath = parsedUrl.pathname;
     let relPath = 'index.html';
     const isAdminRoute = urlPath === '/admin' || urlPath === '/admin/' || urlPath === '/admin.html';
+    const isAdminAsset = isAdminRoute || urlPath === '/admin.js' || urlPath === '/admin-seo.js';
     const isHomeRoute = urlPath === '/' || urlPath === '/index.html';
+
+    if (isAdminAsset) {
+      if (isAdminRoute && config.adminAccessKey) {
+        const providedKey = parsedUrl.searchParams.get('access') || '';
+        if (providedKey && isValidAdminAccessKey(providedKey, config.adminAccessKey)) {
+          const unlockToken = getAdminUnlockDigest(config.sessionSecret);
+          const secureFlag = config.cookieSecure ? '; Secure' : '';
+          res.writeHead(302, {
+            Location: '/admin',
+            'Set-Cookie': `jgl_admin_unlock=${unlockToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secureFlag}`,
+            'X-Robots-Tag': 'noindex, nofollow',
+            'Cache-Control': 'no-store'
+          });
+          res.end();
+          return;
+        }
+      }
+      if (!hasAdminAccess(req)) {
+        const baseUrl = resolveBaseUrl(req, config);
+        const html404 = renderNotFoundHtml({ baseUrl, requestedPath: urlPath });
+        res.writeHead(404, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': Buffer.byteLength(html404),
+          'X-Robots-Tag': 'noindex, nofollow',
+          'Cache-Control': 'no-store'
+        });
+        res.end(html404);
+        return;
+      }
+    }
 
     if (isAdminRoute) {
       relPath = 'admin.html';
@@ -650,9 +875,10 @@ function createApp(config) {
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     let content = fs.readFileSync(resolved);
 
+    const isFilteredHome = isHomeRoute && parsedUrl.searchParams.toString().length > 0;
     const headers = {
       'Content-Type': contentType,
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300'
+      'Cache-Control': ext === '.html' ? (isFilteredHome ? 'no-cache' : PUBLIC_HTML_CACHE) : PUBLIC_STATIC_CACHE
     };
 
     if (isAdminRoute) {
@@ -740,9 +966,9 @@ function createApp(config) {
     if (q) {
       const like = `%${q.toLowerCase()}%`;
       clauses.push(
-        '(LOWER(title) LIKE ? OR LOWER(platform) LIKE ? OR LOWER(description) LIKE ? OR LOWER(category) LIKE ? OR LOWER(country) LIKE ? OR LOWER(language) LIKE ? OR LOWER(url) LIKE ?)'
+        '(LOWER(title) LIKE ? OR LOWER(platform) LIKE ? OR LOWER(description) LIKE ? OR LOWER(category) LIKE ? OR LOWER(country) LIKE ? OR LOWER(language) LIKE ? OR LOWER(keywords) LIKE ? OR LOWER(url) LIKE ?)'
       );
-      params.push(like, like, like, like, like, like, like);
+      params.push(like, like, like, like, like, like, like, like);
     }
 
     const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
@@ -789,7 +1015,7 @@ function createApp(config) {
       const totalFiltered = db.prepare(`SELECT COUNT(*) AS count FROM listings ${whereSql}`).get(...params).count;
       const rows = db
         .prepare(
-          `SELECT * FROM listings ${whereSql} ORDER BY verified DESC, join_clicks DESC, last_checked_at DESC, id DESC LIMIT ? OFFSET ?`
+          `SELECT * FROM listings ${whereSql} ORDER BY verified DESC, bump_score DESC, join_clicks DESC, last_checked_at DESC, id DESC LIMIT ? OFFSET ?`
         )
         .all(...params, limit, offset);
 
@@ -815,22 +1041,27 @@ function createApp(config) {
           .map((r) => r.language)
       };
 
-      return sendJson(res, 200, {
-        success: true,
-        data: {
-          items: rows.map(serializeListing),
-          total: totalFiltered,
-          page,
-          limit,
-          stats: {
-            totalActive: summary.totalActive,
-            platformsCount: summary.platformsCount,
-            countriesCount: summary.countriesCount,
-            lastSweep: summary.lastSweep ? formatRelativeTime(summary.lastSweep) : 'N/A'
-          },
-          facets
-        }
-      });
+      return sendJson(
+        res,
+        200,
+        {
+          success: true,
+          data: {
+            items: rows.map(serializeListing),
+            total: totalFiltered,
+            page,
+            limit,
+            stats: {
+              totalActive: summary.totalActive,
+              platformsCount: summary.platformsCount,
+              countriesCount: summary.countriesCount,
+              lastSweep: summary.lastSweep ? formatRelativeTime(summary.lastSweep) : 'N/A'
+            },
+            facets
+          }
+        },
+        { 'Cache-Control': parsedUrl.searchParams.has('_ts') ? 'no-store' : PUBLIC_API_CACHE }
+      );
     }
 
     // Public submit link
@@ -855,17 +1086,18 @@ function createApp(config) {
 
       const existing = db.prepare('SELECT id FROM listings WHERE url = ?').get(validation.data.url);
       if (existing) {
-        return sendError(res, 409, 'DUPLICATE_URL', 'This invite link is already listed or pending review.');
+        return sendError(res, 409, 'DUPLICATE_URL', 'This invite link is already listed in the directory.');
       }
 
       const now = new Date().toISOString();
+      const expiresAt = computeExpiryIso(now);
       const result = db
         .prepare(
           `INSERT INTO listings (
-            title, platform, type, category, country, state, city, language,
+            title, platform, type, category, country, state, city, language, keywords,
             url, description, status, verified, report_count,
-            last_checked_at, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?, ?)`
+            last_checked_at, expires_at, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, 0, ?, ?, ?, ?)`
         )
         .run(
           validation.data.title,
@@ -876,9 +1108,11 @@ function createApp(config) {
           validation.data.state,
           validation.data.city,
           validation.data.language,
+          validation.data.keywords,
           validation.data.url,
           validation.data.description,
           now,
+          expiresAt,
           now,
           now
         );
@@ -893,10 +1127,13 @@ function createApp(config) {
         160
       );
       db.prepare(
-        'UPDATE listings SET slug = ?, canonical_path = ?, seo_title = ?, seo_description = ?, quality_score = ? WHERE id = ?'
+        "UPDATE listings SET slug = ?, canonical_path = ?, seo_title = ?, seo_description = ?, index_status = 'noindex', quality_score = ? WHERE id = ?"
       ).run(slug, canonicalPath, seoTitle, seoDescription, screening.qualityScore, created.id);
 
       const finalCreated = db.prepare('SELECT * FROM listings WHERE id = ?').get(created.id);
+      const baseUrl = resolveBaseUrl(req, config) || '';
+      const referralUrl = `${baseUrl}/r/${finalCreated.id}`;
+      const badgeSnippet = `Featured on JoinGroupLinks.in — Verified Community: ${referralUrl}`;
       writeAuditLog('public', 'SUBMIT_LISTING', 'listing', finalCreated.id, {
         title: finalCreated.title,
         platform: finalCreated.platform,
@@ -909,7 +1146,12 @@ function createApp(config) {
         data: {
           listing: serializeListing(finalCreated),
           screening: { riskLevel: screening.riskLevel, qualityScore: screening.qualityScore },
-          message: 'Link queued for verification! Active links appear in the directory once checked.'
+          growthLoop: {
+            referralUrl,
+            whatsappShareUrl: `https://wa.me/?text=${encodeURIComponent(`Join our ${finalCreated.title} (${finalCreated.platform} ${finalCreated.type}) on JoinGroupLinks.in: ${referralUrl}`)}`,
+            badgeSnippet
+          },
+          message: 'Group link published! Your community is now live in the directory. Share your referral link below to boost its rank.'
         }
       });
     }
@@ -932,11 +1174,20 @@ function createApp(config) {
       const now = new Date().toISOString();
 
       db.exec('BEGIN;');
+      let updatedReportCount = 0;
       try {
         db.prepare(
           'INSERT INTO reports (listing_id, reason, reporter_ip, status, created_at) VALUES (?, ?, ?, ?, ?)'
         ).run(listingId, reason, ip, 'open', now);
-        db.prepare('UPDATE listings SET report_count = report_count + 1, updated_at = ? WHERE id = ?').run(now, listingId);
+        db.prepare(
+          `UPDATE listings
+           SET report_count = report_count + 1,
+               status = CASE WHEN report_count + 1 >= 3 THEN 'archived' ELSE status END,
+               index_status = CASE WHEN report_count + 1 >= 3 THEN 'noindex' ELSE index_status END,
+               updated_at = ?
+           WHERE id = ?`
+        ).run(now, listingId);
+        updatedReportCount = db.prepare('SELECT report_count FROM listings WHERE id = ?').get(listingId)?.report_count || 0;
         db.exec('COMMIT;');
       } catch (err) {
         db.exec('ROLLBACK;');
@@ -945,8 +1196,26 @@ function createApp(config) {
 
       return sendJson(res, 200, {
         success: true,
-        data: { listingId, reported: true }
+        data: { listingId, reported: true, reportCount: updatedReportCount, autoHidden: updatedReportCount >= 3 }
       });
+    }
+
+    // Admin referral bump endpoint (boost rank via community shares)
+    const bumpMatch = pathname.match(/^\/api\/v1\/listings\/(\d+)\/bump$/);
+    if (method === 'POST' && bumpMatch) {
+      const listingId = Number(bumpMatch[1]);
+      const rl = reportLimiter.check(`bump:${listingId}:${ip}`);
+      if (!rl.allowed) {
+        return sendError(res, 429, 'RATE_LIMITED', 'Bump already counted recently from this network.');
+      }
+      const info = db
+        .prepare("UPDATE listings SET bump_score = bump_score + 1 WHERE id = ? AND status = 'active'")
+        .run(listingId);
+      if (info.changes === 0) {
+        return sendError(res, 404, 'NOT_FOUND', 'Active listing not found.');
+      }
+      const nextBump = db.prepare('SELECT bump_score FROM listings WHERE id = ?').get(listingId)?.bump_score || 0;
+      return sendJson(res, 200, { success: true, data: { listingId, bumpScore: nextBump } });
     }
 
     // Public join-click popularity tracking
@@ -958,7 +1227,12 @@ function createApp(config) {
       }
       const listingId = Number(clickMatch[1]);
       const info = db
-        .prepare("UPDATE listings SET join_clicks = join_clicks + 1 WHERE id = ? AND status = 'active'")
+        .prepare(
+          `UPDATE listings
+           SET join_clicks = join_clicks + 1,
+               index_status = CASE WHEN report_count = 0 AND join_clicks + 1 >= 3 THEN 'index' ELSE index_status END
+           WHERE id = ? AND status = 'active'`
+        )
         .run(listingId);
       if (info.changes === 0) {
         return sendError(res, 404, 'NOT_FOUND', 'Active listing not found.');
@@ -1212,13 +1486,14 @@ function createApp(config) {
         }
 
         const now = new Date().toISOString();
+        const expiresAt = computeExpiryIso(now);
         const result = db
           .prepare(
             `INSERT INTO listings (
-              title, platform, type, category, country, state, city, language,
+              title, platform, type, category, country, state, city, language, keywords,
               url, description, status, verified, report_count,
-              last_checked_at, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
+              last_checked_at, expires_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`
           )
           .run(
             validation.data.title,
@@ -1229,11 +1504,13 @@ function createApp(config) {
             validation.data.state,
             validation.data.city,
             validation.data.language,
+            validation.data.keywords,
             validation.data.url,
             validation.data.description,
             validation.data.status,
             validation.data.verified,
             now,
+            expiresAt,
             now,
             now
           );
@@ -1285,14 +1562,15 @@ function createApp(config) {
 
         const placeholders = ids.map(() => '?').join(', ');
         const now = new Date().toISOString();
+        const nextExpiry = computeExpiryIso(now);
         let affected = 0;
 
         db.exec('BEGIN;');
         try {
           if (action === 'approve') {
             affected = db
-              .prepare(`UPDATE listings SET status = 'active', last_checked_at = ?, updated_at = ? WHERE id IN (${placeholders})`)
-              .run(now, now, ...ids).changes;
+              .prepare(`UPDATE listings SET status = 'active', last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id IN (${placeholders})`)
+              .run(now, nextExpiry, now, ...ids).changes;
           } else if (action === 'reject') {
             affected = db
               .prepare(`UPDATE listings SET status = 'rejected', updated_at = ? WHERE id IN (${placeholders})`)
@@ -1303,8 +1581,8 @@ function createApp(config) {
               .run(now, ...ids).changes;
           } else if (action === 'verify') {
             affected = db
-              .prepare(`UPDATE listings SET verified = 1, last_checked_at = ?, updated_at = ? WHERE id IN (${placeholders})`)
-              .run(now, now, ...ids).changes;
+              .prepare(`UPDATE listings SET verified = 1, last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id IN (${placeholders})`)
+              .run(now, nextExpiry, now, ...ids).changes;
           } else if (action === 'unverify') {
             affected = db
               .prepare(`UPDATE listings SET verified = 0, updated_at = ? WHERE id IN (${placeholders})`)
@@ -1312,8 +1590,8 @@ function createApp(config) {
           } else if (action === 'clearReports') {
             db.prepare(`UPDATE reports SET status = 'resolved' WHERE listing_id IN (${placeholders})`).run(...ids);
             affected = db
-              .prepare(`UPDATE listings SET report_count = 0, last_checked_at = ?, updated_at = ? WHERE id IN (${placeholders})`)
-              .run(now, now, ...ids).changes;
+              .prepare(`UPDATE listings SET report_count = 0, last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id IN (${placeholders})`)
+              .run(now, nextExpiry, now, ...ids).changes;
           } else if (action === 'delete') {
             affected = db.prepare(`DELETE FROM listings WHERE id IN (${placeholders})`).run(...ids).changes;
           }
@@ -1383,6 +1661,7 @@ function createApp(config) {
           }
 
           const now = new Date().toISOString();
+          const nextExpiry = computeExpiryIso(now);
           const clearReports = Boolean(body?.clearReports);
           const nextSlug = buildListingSlug(validation.data.title, id);
           const nextCanonicalPath = buildListingCanonicalPath(nextSlug);
@@ -1407,10 +1686,10 @@ function createApp(config) {
               `UPDATE listings
               SET title = ?, slug = ?, canonical_path = ?, seo_title = ?, seo_description = ?,
                   index_status = ?, quality_score = ?,
-                  platform = ?, type = ?, category = ?, country = ?, state = ?, city = ?, language = ?,
+                  platform = ?, type = ?, category = ?, country = ?, state = ?, city = ?, language = ?, keywords = ?,
                   url = ?, description = ?, status = ?, verified = ?,
                   report_count = CASE WHEN ? THEN 0 ELSE report_count END,
-                  last_checked_at = ?, updated_at = ?
+                  last_checked_at = ?, expires_at = ?, updated_at = ?
               WHERE id = ?`
             ).run(
               validation.data.title,
@@ -1427,12 +1706,14 @@ function createApp(config) {
               validation.data.state,
               validation.data.city,
               validation.data.language,
+              validation.data.keywords,
               validation.data.url,
               validation.data.description,
               validation.data.status,
               validation.data.verified,
               clearReports ? 1 : 0,
               now,
+              nextExpiry,
               now,
               id
             );
@@ -1480,24 +1761,25 @@ function createApp(config) {
         const body = await readJsonBody(req, config.maxBodyBytes);
         const action = cleanText(body?.action || '', 30);
         const now = new Date().toISOString();
+        const nextExpiry = computeExpiryIso(now);
 
         if (action === 'approve') {
-          db.prepare("UPDATE listings SET status = 'active', last_checked_at = ?, updated_at = ? WHERE id = ?").run(now, now, id);
+          db.prepare("UPDATE listings SET status = 'active', last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id = ?").run(now, nextExpiry, now, id);
         } else if (action === 'reject') {
           db.prepare("UPDATE listings SET status = 'rejected', updated_at = ? WHERE id = ?").run(now, id);
         } else if (action === 'archive') {
           db.prepare("UPDATE listings SET status = 'archived', updated_at = ? WHERE id = ?").run(now, id);
         } else if (action === 'verify') {
-          db.prepare('UPDATE listings SET verified = 1, last_checked_at = ?, updated_at = ? WHERE id = ?').run(now, now, id);
+          db.prepare("UPDATE listings SET verified = 1, index_status = 'index', last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id = ?").run(now, nextExpiry, now, id);
         } else if (action === 'unverify') {
           db.prepare('UPDATE listings SET verified = 0, updated_at = ? WHERE id = ?').run(now, id);
         } else if (action === 'markChecked') {
-          db.prepare('UPDATE listings SET last_checked_at = ?, updated_at = ? WHERE id = ?').run(now, now, id);
+          db.prepare('UPDATE listings SET last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id = ?').run(now, nextExpiry, now, id);
         } else if (action === 'clearReports') {
           db.exec('BEGIN;');
           try {
             db.prepare("UPDATE reports SET status = 'resolved' WHERE listing_id = ?").run(id);
-            db.prepare('UPDATE listings SET report_count = 0, last_checked_at = ?, updated_at = ? WHERE id = ?').run(now, now, id);
+            db.prepare('UPDATE listings SET report_count = 0, last_checked_at = ?, expires_at = ?, updated_at = ? WHERE id = ?').run(now, nextExpiry, now, id);
             db.exec('COMMIT;');
           } catch (err) {
             db.exec('ROLLBACK;');
@@ -1578,7 +1860,7 @@ function createApp(config) {
           return sendError(res, 409, 'DUPLICATE_SLUG', 'An SEO landing page with this slug path already exists.');
         }
 
-        const threshold = Math.max(1, Number.parseInt(body?.minListingsThreshold ?? '3', 10) || 3);
+        const threshold = Math.max(1, Number.parseInt(body?.minListingsThreshold ?? '5', 10) || 5);
         const indexStatus = ['auto', 'index', 'noindex'].includes(body?.indexStatus) ? body.indexStatus : 'auto';
         const faqJson = validateFaqJson(body?.faqJson);
         if (faqJson === null) {
@@ -1739,6 +2021,7 @@ function createApp(config) {
       // --- LINK FRESHNESS & BROKEN LINK CHECKER SWEEP ---
       if (method === 'POST' && pathname === '/api/v1/admin/seo/link-sweep') {
         const body = await readJsonBody(req, config.maxBodyBytes);
+        const prunedCount = pruneExpiredListings(db);
         const sweep = await runLinkSweep(db, {
           listingId: body?.listingId ? Number(body.listingId) : null,
           limit: body?.limit ? Number(body.limit) : 15,
@@ -1746,9 +2029,17 @@ function createApp(config) {
         });
         writeAuditLog(admin.username, 'RUN_LINK_SWEEP', 'listing', body?.listingId || 'batch', {
           checkedCount: sweep.checkedCount,
-          brokenCount: sweep.brokenCount
+          brokenCount: sweep.brokenCount,
+          prunedCount
         });
-        return sendJson(res, 200, { success: true, data: sweep });
+        return sendJson(res, 200, { success: true, data: { ...sweep, prunedCount } });
+      }
+
+      // --- 6-MONTH EXPIRY RETENTION PRUNE ---
+      if (method === 'POST' && pathname === '/api/v1/admin/seo/prune-expired') {
+        const deletedCount = pruneExpiredListings(db);
+        writeAuditLog(admin.username, 'PRUNE_EXPIRED_LISTINGS', 'listing', 'batch', { deletedCount });
+        return sendJson(res, 200, { success: true, data: { deletedCount } });
       }
 
       // --- GOOGLE SEARCH CONSOLE METRICS IMPORT ---
@@ -1948,6 +2239,7 @@ function createApp(config) {
     }
 
     try {
+      maybePruneExpired();
       const hostHeader = req.headers.host || `${config.host}:${config.port}`;
       const parsedUrl = new URL(req.url || '/', `http://${hostHeader}`);
 

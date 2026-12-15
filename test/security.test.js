@@ -3,6 +3,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  COUNTRIES,
+  TRENDING_CATEGORIES,
+  KEYWORD_OPTIONS
+} = require('../public/catalog-data');
+const {
   hashPassword,
   verifyPassword,
   signSessionToken,
@@ -58,7 +63,7 @@ test('validateListingPayload enforces required fields and ignores admin flags fo
     { isAdmin: false }
   );
   assert.equal(pub.ok, true);
-  assert.equal(pub.data.status, 'pending');
+  assert.equal(pub.data.status, 'active');
   assert.equal(pub.data.verified, 0);
 
   const bad = validateListingPayload({ title: 'ab', url: 'bad' }, { isAdmin: true });
@@ -73,4 +78,33 @@ test('RateLimiter blocks requests past maxRequests within window', () => {
   const third = limiter.check('ip1');
   assert.equal(third.allowed, false);
   assert.ok(third.retryAfterSeconds >= 1);
+});
+
+test('Catalog provides all countries, 200+ trending categories, and 10 keyword options', () => {
+  assert.ok(COUNTRIES.length >= 195);
+  assert.ok(COUNTRIES.includes('India') && COUNTRIES.includes('Global'));
+  assert.ok(TRENDING_CATEGORIES.length >= 200);
+  assert.equal(KEYWORD_OPTIONS.length, 10);
+
+  const valid = validateListingPayload(
+    {
+      title: 'AI Builders India',
+      url: 'https://chat.whatsapp.com/AiBuildersIndia99',
+      platform: 'WhatsApp',
+      type: 'Group',
+      category: 'Artificial Intelligence & LLMs',
+      country: 'India',
+      language: 'English',
+      description: 'Daily LLM engineering discussions and open source benchmarks.',
+      keywords: [
+        'Active Daily', 'Verified Link', 'Free Join', 'No Spam', 'Daily Updates',
+        'Tech & AI', 'k7', 'k8', 'k9', 'k10', 'k11-ignored'
+      ]
+    },
+    { isAdmin: false }
+  );
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data.category, 'Artificial Intelligence & LLMs');
+  assert.equal(valid.data.keywordsList.length, 10);
+  assert.ok(!valid.data.keywordsList.includes('k11-ignored'));
 });

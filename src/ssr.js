@@ -1,6 +1,7 @@
 'use strict';
 
 const { buildBreadcrumbJsonLd, buildCollectionJsonLd, buildFaqPageJsonLd, buildArticleJsonLd, buildAggregateRatingJsonLd } = require('./seo');
+const { normalizeKeywords, formatPostedWeeksAgo } = require('../public/catalog-data');
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -15,20 +16,35 @@ function safeJsonLd(rawJson) {
   return rawJson.replace(/<\/script>/gi, '<\\/script>');
 }
 
-function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [], bodyHtml, includeGroupScript = false }) {
+function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [], bodyHtml, includeGroupScript = false, adsenseClient = '', lang = 'en', alternateLinks = [] }) {
   const jsonLdScripts = jsonLdList
     .map((j) => `<script type="application/ld+json">${safeJsonLd(j)}</script>`)
     .join('\n  ');
+  const validClient = /^ca-pub-[0-9]{10,20}$/.test(String(adsenseClient || '').trim())
+    ? String(adsenseClient).trim()
+    : '';
+  const adsenseHeadTag = validClient
+    ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(validClient)}" crossorigin="anonymous"></script>`
+    : '';
+  const hreflangTags = alternateLinks
+    .map((alt) => `<link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}">`)
+    .join('\n  ');
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeHtml(lang)}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="d6osMlPM9Hy4t1l9mVa6LQFdQB-O9DZmCnGA9Slt5GE">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="robots" content="${escapeHtml(robots)}">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  ${hreflangTags}
   <meta property="og:site_name" content="Join Group Link">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(title)}">
@@ -38,6 +54,7 @@ function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   ${jsonLdScripts}
+  ${adsenseHeadTag}
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
@@ -54,6 +71,17 @@ function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [
       direction: ltr;
       vertical-align: middle;
     }
+    @keyframes jgl-hand-blink {
+      0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+      50% { opacity: 0.25; transform: translateY(-2px) scale(1.18); }
+    }
+    .click-hand-blink {
+      display: inline-block;
+      animation: jgl-hand-blink 1s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .click-hand-blink { animation: none; }
+    }
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -61,10 +89,13 @@ function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
       <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
         <a href="/" class="flex items-center gap-gutter-sm text-light-on-surface hover:text-light-primary transition-colors">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-[#16A34A] to-[#0C5D2B] text-white shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+              <path d="M12 4.5C7.86 4.5 4.5 7.52 4.5 11.25C4.5 13.18 5.4 14.92 6.85 16.14L6 19.2L9.28 17.78C10.13 17.99 11.05 18.1 12 18.1C16.14 18.1 19.5 15.08 19.5 11.35C19.5 7.52 16.14 4.5 12 4.5Z" fill="#FFFFFF" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9.6 12.1L8.6 11.1C7.9 10.4 7.9 9.2 8.6 8.5C9.3 7.8 10.5 7.8 11.2 8.5L12 9.3M14.4 10.5L15.4 11.5C16.1 12.2 16.1 13.4 15.4 14.1C14.7 14.8 13.5 14.8 12.8 14.1L12 13.3M10.5 11.3H13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
           </span>
-          <span class="font-headline text-title-lg">Join Group Link</span>
+          <span class="font-headline text-title-lg">joingrouplink.com</span>
         </a>
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
           <a href="/" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Browse Directory</a>
@@ -89,7 +120,7 @@ function renderLayout({ title, description, canonicalUrl, robots, jsonLdList = [
     <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-gutter-xl">
       <div class="max-w-[1280px] mx-auto px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <span class="font-headline text-title-md text-light-on-surface">Join Group Link</span>
+          <span class="font-headline text-title-md text-light-on-surface">joingrouplink.com</span>
           <p class="font-body text-body-sm text-light-on-surface-variant">
             Verified social groups &amp; channels directory across WhatsApp, Arattai, Telegram, Discord, Signal &amp; more.
           </p>
@@ -129,9 +160,16 @@ function renderListingCard(item, formatRelativeTime) {
     ? 'bg-light-tertiary-container text-light-on-tertiary-container'
     : 'bg-light-secondary-container text-light-on-secondary-container';
   const detailPath = item.canonical_path || `/group/${item.id}/`;
+  const locationText = [item.city, item.state, item.country].filter(Boolean).join(', ');
+  const ctaLabel = isChannel ? 'View &amp; Join Channel' : 'View &amp; Join Group';
   const verifiedHtml = item.verified
     ? `<span class="inline-flex items-center gap-gutter-xs text-light-primary font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>Verified</span>`
     : `<span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>Active</span>`;
+  const isCheckedToday =
+    !Number.isNaN(Date.parse(item.last_checked_at)) && Date.now() - Date.parse(item.last_checked_at) <= 86_400_000;
+  const freshnessPill = isCheckedToday
+    ? `<span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-[11px]">Checked Today</span>`
+    : '';
 
   return `
     <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline transition-colors">
@@ -141,6 +179,7 @@ function renderListingCard(item, formatRelativeTime) {
             <div class="flex items-center gap-gutter-sm flex-wrap">
               <span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-md ${badgeClass}">${escapeHtml(item.platform)} · ${escapeHtml(item.type)}</span>
               ${verifiedHtml}
+              ${freshnessPill}
               <span class="font-label text-label-md text-light-on-surface-variant">${escapeHtml(item.category)}</span>
             </div>
             <h2 class="font-headline text-title-lg text-light-on-surface">
@@ -152,11 +191,12 @@ function renderListingCard(item, formatRelativeTime) {
       </div>
       <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container-high">
         <div class="font-mono text-mono-sm text-light-on-surface-variant truncate">
-          ${escapeHtml(item.country)} · ${escapeHtml(item.language)} · ${escapeHtml(formatRelativeTime(item.last_checked_at))}
+          ${escapeHtml(locationText)} · ${escapeHtml(item.language)} · ${escapeHtml(formatPostedWeeksAgo(item.created_at))} · ${escapeHtml(formatRelativeTime(item.last_checked_at))}
         </div>
         <a href="${escapeHtml(detailPath)}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-md hover:from-light-primary-container hover:to-light-primary shrink-0">
-          <span>View &amp; Join</span>
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          <span>${ctaLabel}</span>
+          <span aria-hidden="true">→</span>
+          <span class="click-hand-blink text-[15px]" aria-hidden="true">👆</span>
         </a>
       </footer>
     </article>
@@ -184,10 +224,67 @@ function buildPageBreadcrumbs(page) {
   return crumbs;
 }
 
+function buildHubAggregateData(page, listings) {
+  const platformCounts = new Map();
+  const languageSet = new Set();
+  const locationSet = new Set();
+  let verifiedCount = 0;
+  let latestCheckIso = '';
+
+  for (const item of listings) {
+    if (item.verified) verifiedCount += 1;
+    if (item.platform) {
+      platformCounts.set(item.platform, (platformCounts.get(item.platform) || 0) + 1);
+    }
+    if (item.language) languageSet.add(item.language);
+    const loc = item.city || item.state || item.country;
+    if (loc) locationSet.add(loc);
+    if (item.last_checked_at && item.last_checked_at > latestCheckIso) {
+      latestCheckIso = item.last_checked_at;
+    }
+  }
+
+  const sortedPlatforms = Array.from(platformCounts.entries()).sort((a, b) => b[1] - a[1]);
+  const languages = Array.from(languageSet);
+  const locations = Array.from(locationSet);
+
+  const summaryParts = [
+    `Currently tracking ${listings.length} active ${listings.length === 1 ? 'community' : 'communities'}`,
+    sortedPlatforms.length > 0
+      ? `across ${sortedPlatforms.length} ${sortedPlatforms.length === 1 ? 'platform' : 'platforms'} (${verifiedCount} verified)`
+      : `(${verifiedCount} verified)`
+  ];
+  if (languages.length > 0) summaryParts.push(`Languages: ${languages.slice(0, 4).join(', ')}`);
+  if (latestCheckIso) summaryParts.push(`Last checked ${latestCheckIso.slice(0, 10)}`);
+
+  const dataFaqs = [];
+  if (sortedPlatforms.length > 0) {
+    const breakdown = sortedPlatforms.map(([p, c]) => `${p} (${c})`).join(', ');
+    dataFaqs.push({
+      q: `Which platforms host the most communities in ${page.h1}?`,
+      a: `Based on live directory listings for ${page.h1}, active groups and channels are hosted on ${breakdown}. Choose Broadcast Channels when you want to keep your phone number private.`
+    });
+  }
+  if (languages.length > 0 || locations.length > 0) {
+    dataFaqs.push({
+      q: `Which languages and locations are covered under ${page.h1}?`,
+      a: `Current active listings cover ${languages.length > 0 ? languages.join(', ') : 'English'} across ${locations.length > 0 ? locations.slice(0, 5).join(', ') : 'India and global regions'}. Always check the community rules before joining.`
+    });
+  }
+
+  return {
+    verifiedCount,
+    platformCount: sortedPlatforms.length,
+    summaryLine: summaryParts.join(' · '),
+    dataFaqs
+  };
+}
+
 function renderSeoLandingPageHtml({ baseUrl, page, listings, indexability, relatedPages, formatRelativeTime }) {
   const breadcrumbs = buildPageBreadcrumbs(page);
   const canonicalUrl = `${baseUrl}${page.slug_path}`;
   const robots = indexability.indexable ? 'index, follow' : 'noindex, follow';
+  const aggregates = buildHubAggregateData(page, listings);
   const cardsHtml =
     listings.length > 0
       ? listings.map((item) => renderListingCard(item, formatRelativeTime)).join('')
@@ -202,11 +299,31 @@ function renderSeoLandingPageHtml({ baseUrl, page, listings, indexability, relat
   } catch {
     faqs = [];
   }
+  const existingQuestions = new Set(faqs.map((f) => String(f.q || '').toLowerCase()));
+  for (const df of aggregates.dataFaqs) {
+    if (!existingQuestions.has(df.q.toLowerCase())) {
+      faqs.push(df);
+    }
+  }
+
+  const isTamilPage = String(page.slug_path || '').startsWith('/ta/');
+  const faqHeading = isTamilPage ? 'அடிக்கடி கேட்கப்படும் கேள்விகள்' : 'Frequently Asked Questions';
+  const relatedHeading = isTamilPage ? 'தொடர்புடைய சமூக மையங்கள்' : 'Explore Related Communities';
+  const quickAnswerHeading = isTamilPage ? 'சுருக்கமான பதில்' : 'Quick Answer';
+
+  const alternateLinks = [];
+  if (page.slug_path === '/ta/india/tamil-nadu/' || page.slug_path === '/india/tamil-nadu/') {
+    alternateLinks.push(
+      { hreflang: 'en-IN', href: `${baseUrl}/india/tamil-nadu/` },
+      { hreflang: 'ta-IN', href: `${baseUrl}/ta/india/tamil-nadu/` },
+      { hreflang: 'x-default', href: `${baseUrl}/india/tamil-nadu/` }
+    );
+  }
 
   const faqHtml =
     faqs.length > 0
       ? `<section class="mt-gutter-xl flex flex-col gap-gutter-md">
-           <h2 class="font-headline text-headline-md text-light-on-surface">Frequently Asked Questions</h2>
+           <h2 class="font-headline text-headline-md text-light-on-surface">${faqHeading}</h2>
            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
              ${faqs
                .map(
@@ -224,7 +341,7 @@ function renderSeoLandingPageHtml({ baseUrl, page, listings, indexability, relat
   const relatedHtml =
     relatedPages.length > 0
       ? `<section class="mt-gutter-xl p-gutter-lg rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
-           <h2 class="font-headline text-title-lg text-light-on-surface">Explore Related Communities</h2>
+           <h2 class="font-headline text-title-lg text-light-on-surface">${relatedHeading}</h2>
            <div class="flex flex-wrap gap-gutter-sm">
              ${relatedPages
                .map(
@@ -238,7 +355,7 @@ function renderSeoLandingPageHtml({ baseUrl, page, listings, indexability, relat
 
   const geoAnswerHtml = page.geo_answer
     ? `<section aria-label="Quick Answer" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-primary/25 max-w-3xl">
-         <h2 class="font-label text-label-md text-light-primary uppercase tracking-wide">Quick Answer</h2>
+         <h2 class="font-label text-label-md text-light-primary uppercase tracking-wide">${quickAnswerHeading}</h2>
          <p class="font-body text-body-md text-light-on-surface mt-1">${escapeHtml(page.geo_answer)}</p>
        </section>`
     : '';
@@ -250,8 +367,8 @@ function renderSeoLandingPageHtml({ baseUrl, page, listings, indexability, relat
         <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">${escapeHtml(page.h1)}</h1>
         <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">${escapeHtml(page.intro_copy || page.meta_description)}</p>
         ${geoAnswerHtml}
-        <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">
-          <span>${listings.length} active ${listings.length === 1 ? 'listing' : 'listings'}</span>
+        <div id="hub-live-stats" class="flex flex-wrap items-center gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">
+          <span>${escapeHtml(aggregates.summaryLine)}</span>
           <span aria-hidden="true">·</span>
           <span>Topic: ${escapeHtml(page.primary_keyword)}</span>
         </div>
@@ -277,11 +394,35 @@ function renderSeoLandingPageHtml({ baseUrl, page, listings, indexability, relat
     canonicalUrl,
     robots,
     jsonLdList,
-    bodyHtml
+    bodyHtml,
+    lang: isTamilPage ? 'ta' : 'en',
+    alternateLinks
   });
 }
 
-function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', reviews = [], relatedListings, relatedPages, formatRelativeTime }) {
+function renderAdSlot({ id, placement, format = 'auto', clientId = '', slotId = '', minHeightClass = 'min-h-[120px]' }) {
+  const validClient = /^ca-pub-[0-9]{10,20}$/.test(String(clientId || '').trim()) ? String(clientId).trim() : '';
+  const cleanSlot = String(slotId || '').replace(/[^0-9]/g, '');
+
+  const innerHtml =
+    validClient && cleanSlot
+      ? `<ins class="adsbygoogle block w-full" style="display:block" data-ad-client="${escapeHtml(validClient)}" data-ad-slot="${escapeHtml(cleanSlot)}" data-ad-format="${escapeHtml(format)}" data-full-width-responsive="true"></ins>`
+      : `<div class="w-full h-full ${minHeightClass} rounded border border-dashed border-light-outline-variant bg-light-surface-container flex flex-col items-center justify-center gap-1 px-4 py-3 text-center">
+           <span class="font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant">Google AdSense Placement · ${escapeHtml(placement)}</span>
+           <span class="font-body text-body-sm text-light-on-surface-variant/80">Configure ADSENSE_CLIENT_ID to display live Google Ads here</span>
+         </div>`;
+
+  return `
+    <aside id="${escapeHtml(id)}" data-ad-placement="${escapeHtml(placement)}" aria-label="Advertisement" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-sm">
+      <div class="text-center font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant mb-1">Advertisement</div>
+      <div class="${minHeightClass} w-full flex items-center justify-center overflow-hidden">
+        ${innerHtml}
+      </div>
+    </aside>
+  `;
+}
+
+function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', reviews = [], relatedListings, relatedPages, formatRelativeTime, adsense = {} }) {
   const canonicalPath = listing.canonical_path || `/group/${listing.id}/`;
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
   const title = listing.seo_title || `${listing.title} — ${listing.platform} ${listing.type} | Join Group Link`;
@@ -297,11 +438,92 @@ function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', re
   ];
 
   const isChannel = listing.type === 'Channel';
+  const platformUpper = String(listing.platform || '').toUpperCase();
+  const typeUpper = String(listing.type || 'GROUP').toUpperCase();
+  const locationLabel = [listing.city, listing.state, listing.country].filter(Boolean).join(', ') || listing.country;
   const privacyNotice = isChannel
     ? `${listing.platform} Channels keep your phone number private from admins and other followers.`
     : `Public ${listing.platform} groups may expose your phone number or profile to other members. Never share OTPs, passwords, or banking details.`;
 
   const safeHref = listing.url.startsWith('https://') ? listing.url : '#';
+
+  const adClient = adsense.clientId || '';
+  const adTopHtml = renderAdSlot({
+    id: 'ad-slot-top',
+    placement: 'Top Leaderboard Display',
+    format: 'horizontal',
+    clientId: adClient,
+    slotId: adsense.slotTop || '',
+    minHeightClass: 'min-h-[100px] sm:min-h-[120px]'
+  });
+  const adMidHtml = renderAdSlot({
+    id: 'ad-slot-mid',
+    placement: 'Mid-Page In-Article Responsive',
+    format: 'auto',
+    clientId: adClient,
+    slotId: adsense.slotMid || '',
+    minHeightClass: 'min-h-[250px]'
+  });
+  const adPreJoinHtml = renderAdSlot({
+    id: 'ad-slot-pre-join',
+    placement: 'Pre-Step-2 High-Intent Display',
+    format: 'auto',
+    clientId: adClient,
+    slotId: adsense.slotPreJoin || '',
+    minHeightClass: 'min-h-[250px]'
+  });
+  const adSidebarHtml = renderAdSlot({
+    id: 'ad-slot-sidebar',
+    placement: 'Sidebar Sticky 300×600',
+    format: 'vertical',
+    clientId: adClient,
+    slotId: adsense.slotSidebar || '',
+    minHeightClass: 'min-h-[280px] lg:min-h-[600px]'
+  });
+  const adPostJoinHtml = renderAdSlot({
+    id: 'ad-slot-post-join',
+    placement: 'Post-Join Responsive Banner',
+    format: 'auto',
+    clientId: adClient,
+    slotId: adsense.slotMid || adsense.slotTop || '',
+    minHeightClass: 'min-h-[140px] sm:min-h-[180px]'
+  });
+
+  const groupFaqs = [
+    {
+      q: `Is ${listing.title} free to join?`,
+      a: `Yes. Public invite links listed on Join Group Link are free to open, subject to ${listing.platform} group capacity and admin approval rules.`
+    },
+    {
+      q: `How do I join this ${listing.platform} ${listing.type.toLowerCase()} safely?`,
+      a: `Review the community rules and privacy notice above, scroll to Step 2 at the bottom of this page, and click JOIN ${platformUpper} ${typeUpper} NOW to open the official HTTPS invite.`
+    },
+    {
+      q: `What should I do if the invite link says full or expired?`,
+      a: `Use the Report Dead or Spam Link button below Step 2 so our moderators can mark the listing for review or update the invite URL.`
+    },
+    {
+      q: `Are my phone number and profile visible inside ${listing.platform} ${listing.type.toLowerCase()}s?`,
+      a: privacyNotice
+    }
+  ];
+
+  const faqHtml = `
+    <section aria-labelledby="group-faq-heading" class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+      <h2 id="group-faq-heading" class="font-headline text-headline-md text-light-on-surface">Frequently Asked Questions</h2>
+      <div class="flex flex-col gap-gutter-sm">
+        ${groupFaqs
+          .map(
+            (faq) => `
+          <details class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+            <summary class="cursor-pointer font-headline text-title-md text-light-on-surface">${escapeHtml(faq.q)}</summary>
+            <p class="mt-2 font-body text-body-md text-light-on-surface-variant">${escapeHtml(faq.a)}</p>
+          </details>`
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
 
   const avgRating =
     reviews.length > 0
@@ -389,68 +611,182 @@ function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', re
       : '';
 
   const bodyHtml = `
-    <section class="max-w-[1280px] mx-auto px-page-margin py-gutter-xl">
+    <section class="max-w-[1280px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
       ${renderBreadcrumbs(breadcrumbs)}
 
-      <div class="mt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-        <article class="lg:col-span-8 p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
-          <div class="flex flex-wrap items-center gap-gutter-sm">
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">${escapeHtml(listing.platform)} · ${escapeHtml(listing.type)}</span>
+      <!-- STEP 1 TOP BANNER -->
+      <div id="step-1-box" class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border-2 border-[#EAB308] shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1">
+          <span class="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEF08A] text-[#713F12] font-mono text-mono-sm font-semibold">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+            <span>STEP 1: INVITE LINK READY</span>
+          </span>
+          <h2 class="font-headline text-title-lg text-light-on-surface">Read community overview below, then jump to Step 2 to join</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Verify rules, location, language, and safety details first—or scroll straight to the bottom invite button.
+          </p>
+        </div>
+        <a id="go-to-step-2-btn" href="#step-2-join" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#FACC15] hover:bg-[#EAB308] text-[#181D1A] font-headline text-title-md font-bold shadow-sm transition-colors shrink-0">
+          <span>GO TO STEP 2 TO JOIN ↓</span>
+          <span class="click-hand-blink text-[18px]" aria-hidden="true">👆</span>
+        </a>
+      </div>
+
+      <!-- AD SLOT 1: TOP LEADERBOARD -->
+      ${adTopHtml}
+
+      <!-- MIDDLE SECTION: COMMUNITY DETAILS + STICKY SIDEBAR AD -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+          <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">${escapeHtml(listing.platform)} · ${escapeHtml(listing.type)}</span>
+              ${
+                listing.verified
+                  ? '<span class="inline-flex items-center gap-gutter-xs text-light-primary font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>Verified Link</span>'
+                  : '<span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>Active Listing</span>'
+              }
+              <span class="font-label text-label-md text-light-on-surface-variant">${escapeHtml(listing.category)}</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-headline-lg text-light-on-surface">${escapeHtml(listing.title)}</h1>
+
+            <p class="font-body text-body-lg text-light-on-surface-variant">${escapeHtml(listing.description)}</p>
+
+            ${(() => {
+              const kwList = normalizeKeywords(listing.keywords || '');
+              if (kwList.length === 0) return '';
+              return `<div class="flex flex-wrap gap-1.5" aria-label="Community keywords">${kwList
+                .map(
+                  (kw) =>
+                    `<span class="px-2.5 py-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">#${escapeHtml(kw)}</span>`
+                )
+                .join('')}</div>`;
+            })()}
+
+            <dl class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <div>
+                <dt class="font-label text-label-md text-light-on-surface-variant">Platform</dt>
+                <dd class="font-headline text-title-md text-light-on-surface">${escapeHtml(listing.platform)}</dd>
+              </div>
+              <div>
+                <dt class="font-label text-label-md text-light-on-surface-variant">Location</dt>
+                <dd class="font-headline text-title-md text-light-on-surface">${escapeHtml(locationLabel)}</dd>
+              </div>
+              <div>
+                <dt class="font-label text-label-md text-light-on-surface-variant">Language</dt>
+                <dd class="font-headline text-title-md text-light-on-surface">${escapeHtml(listing.language)}</dd>
+              </div>
+              <div>
+                <dt class="font-label text-label-md text-light-on-surface-variant">Posted</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface mt-1">${escapeHtml(formatPostedWeeksAgo(listing.created_at))}</dd>
+              </div>
+              <div>
+                <dt class="font-label text-label-md text-light-on-surface-variant">Freshness</dt>
+                <dd class="font-mono text-mono-sm text-light-primary mt-1">Checked ${escapeHtml(formatRelativeTime(listing.last_checked_at))}</dd>
+              </div>
+              <div>
+                <dt class="font-label text-label-md text-light-on-surface-variant">Active Retention</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface-variant mt-1">${escapeHtml(listing.expires_at ? `Until ${String(listing.expires_at).slice(0, 10)}` : '6 months active')}</dd>
+              </div>
+            </dl>
+
+            <div role="note" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-warning-container text-on-warning-container border border-warning/20">
+              <span class="material-symbols-outlined text-[20px] text-warning shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
+              <p class="font-body text-body-md">${escapeHtml(privacyNotice)}</p>
+            </div>
+          </article>
+
+          <!-- AD SLOT 2: IN-ARTICLE RESPONSIVE -->
+          ${adMidHtml}
+
+          <!-- COMMUNITY GUIDELINES & JOINING INSTRUCTIONS -->
+          <section class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Community Guidelines &amp; Joining Checklist</h2>
             ${
-              listing.verified
-                ? '<span class="inline-flex items-center gap-gutter-xs text-light-primary font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>Verified Link</span>'
-                : '<span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant font-label text-label-md"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>Active Listing</span>'
+              listing.rules_summary
+                ? `<p class="font-body text-body-md text-light-on-surface-variant">${escapeHtml(listing.rules_summary)}</p>`
+                : ''
             }
-            <span class="font-label text-label-md text-light-on-surface-variant">${escapeHtml(listing.category)}</span>
-          </div>
+            <ul class="list-disc pl-6 space-y-2 font-body text-body-md text-light-on-surface-variant">
+              <li>Stay on-topic inside <strong>${escapeHtml(listing.category)}</strong> discussions (${escapeHtml(listing.language)}).</li>
+              <li>Do not post unsolicited affiliate spam, phishing links, or promotional forwards.</li>
+              <li>Verify admin identities before joining side chats or sending payments.</li>
+              <li>Use the <strong>STEP 2</strong> card below to open the official <code>${escapeHtml(listing.platform)}</code> invite link.</li>
+            </ul>
+          </section>
 
-          <h1 class="font-display text-display-lg-mobile md:text-headline-lg text-light-on-surface">${escapeHtml(listing.title)}</h1>
+          ${faqHtml}
 
-          <p class="font-body text-body-lg text-light-on-surface-variant">${escapeHtml(listing.description)}</p>
+          <!-- AD SLOT 3: PRE-STEP-2 HIGH INTENT -->
+          ${adPreJoinHtml}
 
-          <dl class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
-            <div>
-              <dt class="font-label text-label-md text-light-on-surface-variant">Platform</dt>
-              <dd class="font-headline text-title-md text-light-on-surface">${escapeHtml(listing.platform)}</dd>
+          <!-- STEP 2 BELOW LAST: OFFICIAL VERIFIED JOIN LINK -->
+          <section id="step-2-join" aria-labelledby="step-2-heading" class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border-2 border-[#EAB308] shadow-md flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEF08A] text-[#713F12] font-mono text-mono-sm font-semibold">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock_open</span>
+                <span>STEP 2: OFFICIAL VERIFIED JOIN LINK</span>
+              </span>
+              <span class="font-mono text-mono-sm text-light-primary">Status: ${escapeHtml(listing.status)}</span>
             </div>
-            <div>
-              <dt class="font-label text-label-md text-light-on-surface-variant">Country</dt>
-              <dd class="font-headline text-title-md text-light-on-surface">${escapeHtml(listing.country)}</dd>
-            </div>
-            <div>
-              <dt class="font-label text-label-md text-light-on-surface-variant">Language</dt>
-              <dd class="font-headline text-title-md text-light-on-surface">${escapeHtml(listing.language)}</dd>
-            </div>
-            <div>
-              <dt class="font-label text-label-md text-light-on-surface-variant">Freshness</dt>
-              <dd class="font-mono text-mono-sm text-light-primary mt-1">Checked ${escapeHtml(formatRelativeTime(listing.last_checked_at))}</dd>
-            </div>
-          </dl>
 
-          <div role="note" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-warning-container text-on-warning-container border border-warning/20">
-            <span class="material-symbols-outlined text-[20px] text-warning shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
-            <p class="font-body text-body-md">${escapeHtml(privacyNotice)}</p>
-          </div>
-        </article>
+            <h2 id="step-2-heading" class="font-headline text-headline-md text-light-on-surface">Ready to Join ${escapeHtml(listing.title)}</h2>
 
-        <aside class="lg:col-span-4 p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
-          <h2 class="font-headline text-title-lg text-light-on-surface">Invite Link Preview</h2>
-          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface break-all">
-            ${escapeHtml(listing.url)}
+            <a id="detail-join-link" data-listing-id="${listing.id}" href="${escapeHtml(safeHref)}" target="_blank" rel="ugc nofollow noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md bg-[#FACC15] hover:bg-[#EAB308] text-[#181D1A] font-headline text-title-lg font-bold shadow-sm transition-colors">
+              <span>JOIN ${escapeHtml(platformUpper)} ${escapeHtml(typeUpper)} NOW ↗</span>
+            </a>
+
+            <div id="join-click-hint" class="flex flex-col items-center justify-center pt-1" aria-hidden="true">
+              <span class="click-hand-blink text-[28px] leading-none">👆</span>
+              <span class="font-label text-label-md text-light-on-surface-variant mt-1">Click the button above to join</span>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-surface-container-high flex justify-end">
+              <button id="detail-report-btn" type="button" data-listing-id="${listing.id}" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-error hover:border-light-error font-label text-label-md">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
+                <span>Report Dead Link</span>
+              </button>
+            </div>
+            <p id="detail-report-status" class="hidden font-body text-body-sm text-light-primary"></p>
+
+            <details id="admin-growth-box" class="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <summary class="cursor-pointer font-label text-label-md text-light-on-surface">Group Admin? Share to Boost Rank &amp; Get Verified Badge</summary>
+              <div class="mt-2 flex flex-col gap-2">
+                <p class="font-body text-body-sm text-light-on-surface-variant">
+                  Share your referral boost URL inside your community—every member visit bumps your listing rank automatically:
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="${escapeHtml(`https://wa.me/?text=${encodeURIComponent(`Join ${listing.title} (${listing.platform}) verified on JoinGroupLinks.in: ${baseUrl}/r/${listing.id}`)}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+                    <span>Share on WhatsApp to Boost Rank</span>
+                  </a>
+                  <button id="copy-badge-btn" type="button" data-badge-text="${escapeHtml(`Featured on JoinGroupLinks.in — Verified Community: ${baseUrl}/r/${listing.id}`)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">
+                    <span>Copy Verified Group Badge</span>
+                  </button>
+                </div>
+                <p id="copy-badge-status" class="hidden font-body text-body-sm text-light-primary"></p>
+              </div>
+            </details>
+          </section>
+
+          <!-- AD SLOT 5: POST-JOIN BANNER -->
+          ${adPostJoinHtml}
+        </div>
+
+        <!-- RIGHT SIDEBAR: STICKY ADS + QUICK NAVIGATION -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-20 flex flex-col gap-gutter-md">
+          ${adSidebarHtml}
+
+          <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-title-md text-light-on-surface">Quick Step Jump</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              Skip straight down to the official ${escapeHtml(listing.platform)} invite link at Step 2.
+            </p>
+            <a id="sidebar-step-2-btn" href="#step-2-join" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-[#FACC15] hover:bg-[#EAB308] text-[#181D1A] font-label text-label-lg font-bold transition-colors">
+              <span>STEP 2 · Join Here ↓</span>
+              <span class="click-hand-blink text-[16px]" aria-hidden="true">👆</span>
+            </a>
           </div>
-          <a id="detail-join-link" data-listing-id="${listing.id}" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-lg hover:from-light-primary-container hover:to-light-primary">
-            <span>${isChannel ? `Follow on ${escapeHtml(listing.platform)}` : `Join ${escapeHtml(listing.platform)} ${escapeHtml(listing.type)}`}</span>
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
-          </a>
-          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-md text-light-on-surface">Admin Share &amp; Verified Link</span>
-            <input type="text" readonly value="${escapeHtml(canonicalUrl)}" aria-label="Canonical listing URL" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm px-2 py-1 text-light-on-surface">
-          </div>
-          <button id="detail-report-btn" type="button" data-listing-id="${listing.id}" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-error hover:border-light-error font-label text-label-md">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
-            <span>Report Dead or Spam Link</span>
-          </button>
-          <p id="detail-report-status" class="hidden font-body text-body-sm text-light-primary"></p>
         </aside>
       </div>
 
@@ -458,6 +794,20 @@ function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', re
       ${relatedHtml}
       ${hubsHtml}
     </section>
+
+    <!-- RIGHT-SIDE FLOATING SCROLL HELPER RAIL -->
+    <nav id="right-page-scroll-rail" aria-label="Quick step navigation" class="fixed bottom-4 right-3 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:right-4 z-40 flex flex-col items-center gap-1.5 p-2 rounded-lg bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-lg backdrop-blur-sm">
+      <a id="rail-step-1-btn" href="#step-1-box" class="px-2 py-1 rounded bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-mono text-[11px] font-semibold">
+        STEP 1
+      </a>
+      <div aria-hidden="true" class="hidden sm:block w-1.5 h-24 rounded-full bg-light-surface-container-high overflow-hidden">
+        <div id="rail-progress-bar" class="w-full bg-[#EAB308] rounded-full transition-all duration-150" style="height: 15%;"></div>
+      </div>
+      <a id="rail-step-2-btn" href="#step-2-join" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#FACC15] hover:bg-[#EAB308] text-[#181D1A] font-label text-[11px] font-bold shadow-sm whitespace-nowrap">
+        <span>STEP 2 · Join Here</span>
+        <span class="click-hand-blink text-[13px]" aria-hidden="true">👆</span>
+      </a>
+    </nav>
   `;
 
   const jsonLdList = [buildBreadcrumbJsonLd(baseUrl, breadcrumbs)];
@@ -471,7 +821,8 @@ function renderGroupDetailPageHtml({ baseUrl, listing, platformHubPath = '/', re
     robots,
     jsonLdList,
     bodyHtml,
-    includeGroupScript: true
+    includeGroupScript: true,
+    adsenseClient: adClient
   });
 }
 
@@ -493,44 +844,92 @@ function formatInlineMarkdown(escapedLine) {
 function renderSafeMarkdown(markdown) {
   const lines = String(markdown || '').split(/\r?\n/);
   const out = [];
-  let inList = false;
+  let listTag = null;
+  let tableRows = [];
+
+  function closeList() {
+    if (listTag) {
+      out.push(`</${listTag}>`);
+      listTag = null;
+    }
+  }
+
+  function flushTable() {
+    if (tableRows.length === 0) return;
+    const rows = tableRows
+      .map((r) =>
+        r
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim())
+      )
+      .filter((cells) => cells.length > 0 && !cells.every((c) => /^:?-{2,}:?$/.test(c)));
+    if (rows.length > 0) {
+      const [head, ...body] = rows;
+      out.push('<div class="overflow-x-auto my-2"><table class="w-full text-left border-collapse border border-light-outline-variant rounded-md">');
+      out.push(
+        `<thead class="bg-light-surface-container-low"><tr>${head
+          .map((h) => `<th class="px-3 py-2 border-b border-light-outline-variant font-label text-label-md text-light-on-surface">${formatInlineMarkdown(escapeHtml(h))}</th>`)
+          .join('')}</tr></thead>`
+      );
+      if (body.length > 0) {
+        out.push(
+          `<tbody>${body
+            .map(
+              (r) =>
+                `<tr class="border-b border-light-surface-container-high">${r
+                  .map((c) => `<td class="px-3 py-2 font-body text-body-md text-light-on-surface-variant">${formatInlineMarkdown(escapeHtml(c))}</td>`)
+                  .join('')}</tr>`
+            )
+            .join('')}</tbody>`
+        );
+      }
+      out.push('</table></div>');
+    }
+    tableRows = [];
+  }
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line) {
-      if (inList) {
-        out.push('</ul>');
-        inList = false;
-      }
+      closeList();
+      flushTable();
       continue;
     }
+    if (line.startsWith('|') && line.includes('|', 1)) {
+      closeList();
+      tableRows.push(line);
+      continue;
+    }
+    flushTable();
     if (line.startsWith('## ')) {
-      if (inList) {
-        out.push('</ul>');
-        inList = false;
-      }
+      closeList();
       out.push(`<h2 class="font-headline text-headline-md text-light-on-surface mt-gutter-md">${formatInlineMarkdown(escapeHtml(line.slice(3)))}</h2>`);
     } else if (line.startsWith('### ')) {
-      if (inList) {
-        out.push('</ul>');
-        inList = false;
-      }
+      closeList();
       out.push(`<h3 class="font-headline text-title-lg text-light-on-surface mt-gutter-sm">${formatInlineMarkdown(escapeHtml(line.slice(4)))}</h3>`);
     } else if (line.startsWith('- ')) {
-      if (!inList) {
+      if (listTag !== 'ul') {
+        closeList();
         out.push('<ul class="list-disc pl-6 space-y-2 text-light-on-surface-variant font-body text-body-lg">');
-        inList = true;
+        listTag = 'ul';
       }
       out.push(`<li>${formatInlineMarkdown(escapeHtml(line.slice(2)))}</li>`);
-    } else {
-      if (inList) {
-        out.push('</ul>');
-        inList = false;
+    } else if (/^\d+\.\s+/.test(line)) {
+      if (listTag !== 'ol') {
+        closeList();
+        out.push('<ol class="list-decimal pl-6 space-y-2 text-light-on-surface-variant font-body text-body-lg">');
+        listTag = 'ol';
       }
+      out.push(`<li>${formatInlineMarkdown(escapeHtml(line.replace(/^\d+\.\s+/, '')))}</li>`);
+    } else {
+      closeList();
       out.push(`<p class="font-body text-body-lg text-light-on-surface-variant leading-relaxed">${formatInlineMarkdown(escapeHtml(line))}</p>`);
     }
   }
-  if (inList) out.push('</ul>');
+  closeList();
+  flushTable();
   return out.join('\n');
 }
 
@@ -601,7 +1000,7 @@ function renderGuidesIndexHtml({ baseUrl, articles, relatedPages }) {
   });
 }
 
-function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedPages }) {
+function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedPages, adsense = {} }) {
   const canonicalPath = `/guides/${article.slug}/`;
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
   const breadcrumbs = [
@@ -609,6 +1008,23 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
     { name: 'Guides', path: '/guides/' },
     { name: article.title, path: canonicalPath }
   ];
+  const adClient = adsense.clientId || '';
+  const guideAdTopHtml = renderAdSlot({
+    id: 'guide-ad-top',
+    placement: 'Guide Top Contextual Display',
+    format: 'horizontal',
+    clientId: adClient,
+    slotId: adsense.slotTop || '',
+    minHeightClass: 'min-h-[100px]'
+  });
+  const guideAdBottomHtml = renderAdSlot({
+    id: 'guide-ad-bottom',
+    placement: 'Guide In-Content Responsive',
+    format: 'auto',
+    clientId: adClient,
+    slotId: adsense.slotMid || adsense.slotTop || '',
+    minHeightClass: 'min-h-[250px]'
+  });
 
   let faqs = [];
   try {
@@ -648,12 +1064,14 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
       <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">${escapeHtml(article.category)}</span>
       <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">${escapeHtml(article.title)}</h1>
       <div class="font-mono text-mono-sm text-light-on-surface-variant">
-        By ${escapeHtml(article.author)} · Updated ${escapeHtml(String(article.updated_at).slice(0, 10))}
+        By ${escapeHtml(article.author)} · Published ${escapeHtml(String(article.published_at || article.created_at).slice(0, 10))} · Updated ${escapeHtml(String(article.updated_at).slice(0, 10))}
       </div>
       ${geoBox}
+      ${guideAdTopHtml}
       <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
         ${renderSafeMarkdown(article.body_markdown)}
       </div>
+      ${guideAdBottomHtml}
       ${faqBox}
 
       ${
@@ -701,7 +1119,9 @@ function renderGuideDetailPageHtml({ baseUrl, article, relatedArticles, relatedP
     canonicalUrl,
     robots: article.status === 'published' ? 'index, follow' : 'noindex, nofollow',
     jsonLdList,
-    bodyHtml
+    bodyHtml,
+    includeGroupScript: true,
+    adsenseClient: adClient
   });
 }
 

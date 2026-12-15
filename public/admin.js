@@ -26,6 +26,28 @@
 
   const crudModal = document.getElementById('crud-modal');
   const deleteModal = document.getElementById('delete-modal');
+  const catalog = window.JGLCatalog || {
+    populateCountrySelect: () => {},
+    populateCategorySelect: () => {},
+    createKeywordPicker: () => ({ getKeywords: () => [], setKeywords: () => {} })
+  };
+
+  catalog.populateCountrySelect(document.getElementById('crud-country'), 'Global');
+  catalog.populateCategorySelect(document.getElementById('crud-category'), 'Jobs & Hiring');
+  const crudKeywords = catalog.createKeywordPicker({
+    containerEl: document.getElementById('crud-keywords-wrap')
+  });
+
+  function setSelectWithFallback(selectEl, value) {
+    if (!selectEl || !value) return;
+    if (!Array.from(selectEl.options).some((opt) => opt.value === value)) {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = value;
+      selectEl.appendChild(opt);
+    }
+    selectEl.value = value;
+  }
 
   function escapeHtml(value) {
     return String(value ?? '')
@@ -333,9 +355,11 @@
     document.getElementById('crud-id').value = '';
     document.getElementById('crud-form').reset();
     document.getElementById('crud-country').value = 'Global';
+    document.getElementById('crud-category').value = 'Jobs & Hiring';
     document.getElementById('crud-language').value = 'English';
     document.getElementById('crud-status').value = 'active';
     document.getElementById('crud-verified').checked = true;
+    crudKeywords.setKeywords([]);
     document.getElementById('crud-clear-reports-wrap').classList.add('hidden');
     document.getElementById('crud-clear-reports-wrap').classList.remove('inline-flex');
     document.getElementById('crud-reports-panel').classList.add('hidden');
@@ -360,13 +384,14 @@
     document.getElementById('crud-url').value = listing.url;
     document.getElementById('crud-platform').value = listing.platform;
     document.getElementById('crud-type').value = listing.type;
-    document.getElementById('crud-category').value = listing.category;
-    document.getElementById('crud-country').value = listing.country;
+    setSelectWithFallback(document.getElementById('crud-category'), listing.category);
+    setSelectWithFallback(document.getElementById('crud-country'), listing.country);
     document.getElementById('crud-state').value = listing.state || '';
     document.getElementById('crud-city').value = listing.city || '';
     document.getElementById('crud-language').value = listing.language;
     document.getElementById('crud-status').value = listing.status;
     document.getElementById('crud-description').value = listing.description;
+    crudKeywords.setKeywords(listing.keywordsList || listing.keywords || []);
     document.getElementById('crud-seo-title').value = listing.seoTitle || '';
     document.getElementById('crud-seo-description').value = listing.seoDescription || '';
     document.getElementById('crud-index-status').value = listing.indexStatus || 'index';
@@ -563,12 +588,13 @@
       platform: document.getElementById('crud-platform').value,
       type: document.getElementById('crud-type').value,
       category: document.getElementById('crud-category').value,
-      country: document.getElementById('crud-country').value.trim(),
+      country: document.getElementById('crud-country').value,
       state: document.getElementById('crud-state').value.trim(),
       city: document.getElementById('crud-city').value.trim(),
       language: document.getElementById('crud-language').value.trim(),
       status: document.getElementById('crud-status').value,
       description: document.getElementById('crud-description').value.trim(),
+      keywords: crudKeywords.getKeywords(),
       seoTitle: document.getElementById('crud-seo-title').value.trim(),
       seoDescription: document.getElementById('crud-seo-description').value.trim(),
       indexStatus: document.getElementById('crud-index-status').value,

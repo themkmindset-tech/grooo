@@ -1,6 +1,7 @@
 'use strict';
 
 const { computeListingQualityScore } = require('./seo');
+const { computeExpiryIso } = require('./db');
 
 const ALLOWED_INVITE_HOSTS = new Set([
   'chat.whatsapp.com',
@@ -133,6 +134,8 @@ async function runLinkSweep(db, { listingId = null, limit = 15, fetchFn = global
     `UPDATE listings
      SET last_http_status = ?, last_link_check_at = ?, last_checked_at = ?,
          report_count = CASE WHEN ? = 0 AND report_count = 0 THEN 1 ELSE report_count END,
+         index_status = CASE WHEN ? = 0 THEN 'noindex' WHEN status = 'active' THEN 'index' ELSE index_status END,
+         expires_at = CASE WHEN ? = 1 THEN ? ELSE expires_at END,
          quality_score = ?, updated_at = ?
      WHERE id = ?`
   );
@@ -140,6 +143,7 @@ async function runLinkSweep(db, { listingId = null, limit = 15, fetchFn = global
   for (const item of candidates) {
     const check = await checkListingUrl(item.url, { fetchFn });
     const now = new Date().toISOString();
+    const nextExpiry = computeExpiryIso(now);
     const isAliveInt = check.isAlive ? 1 : 0;
     const nextReportCount = !check.isAlive && item.report_count === 0 ? 1 : item.report_count;
     const nextScore = computeListingQualityScore({ ...item, report_count: nextReportCount });
@@ -147,7 +151,7 @@ async function runLinkSweep(db, { listingId = null, limit = 15, fetchFn = global
     db.exec('BEGIN;');
     try {
       insertCheck.run(item.id, check.httpStatus, isAliveInt, check.errorMessage, now);
-      updateListing.run(check.httpStatus, now, now, isAliveInt, nextScore, now, item.id);
+      updateListing.run(check.httpStatus, now, now, isAliveInt, isAliveInt, isAliveInt, nextExpiry, nextScore, now, item.id);
       db.exec('COMMIT;');
     } catch (err) {
       db.exec('ROLLBACK;');

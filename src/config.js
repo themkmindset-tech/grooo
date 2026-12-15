@@ -76,6 +76,12 @@ function loadConfig(overrides = {}) {
     publicBaseUrl: (overrides.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? defaultBaseUrl).replace(/\/+$/, ''),
     adminUsername: overrides.adminUsername ?? process.env.ADMIN_USERNAME ?? '',
     adminPassword: overrides.adminPassword ?? process.env.ADMIN_PASSWORD ?? '',
+    adminAccessKey: String(overrides.adminAccessKey ?? process.env.ADMIN_ACCESS_KEY ?? '').trim(),
+    adsenseClient: String(overrides.adsenseClient ?? process.env.ADSENSE_CLIENT_ID ?? '').trim(),
+    adsenseSlotTop: String(overrides.adsenseSlotTop ?? process.env.ADSENSE_SLOT_TOP ?? '').trim(),
+    adsenseSlotMid: String(overrides.adsenseSlotMid ?? process.env.ADSENSE_SLOT_MID ?? '').trim(),
+    adsenseSlotPreJoin: String(overrides.adsenseSlotPreJoin ?? process.env.ADSENSE_SLOT_PRE_JOIN ?? '').trim(),
+    adsenseSlotSidebar: String(overrides.adsenseSlotSidebar ?? process.env.ADSENSE_SLOT_SIDEBAR ?? '').trim(),
     maxBodyBytes: 64 * 1024 // 64 KB
   };
 }
