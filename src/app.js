@@ -928,7 +928,14 @@ function createApp(config) {
       const isFiltered = parsedUrl.searchParams.toString().length > 0;
       const stats = getActiveSummaryStats();
       const topListings = db
-        .prepare("SELECT * FROM listings WHERE status = 'active' ORDER BY verified DESC, join_clicks DESC, last_checked_at DESC, id DESC LIMIT 12")
+        .prepare(
+          "SELECT * FROM listings WHERE status = 'active' ORDER BY verified DESC, bump_score DESC, join_clicks DESC, last_checked_at DESC, id DESC LIMIT 48"
+        )
+        .all();
+      const priorityIndiaRows = db
+        .prepare(
+          "SELECT id, url, canonical_path, title FROM listings WHERE status = 'active' AND bump_score >= 10000 ORDER BY bump_score DESC"
+        )
         .all();
       const hubPages = getRelatedSeoPages(db, '/');
       const injected = injectHomepageSeoHtml(content.toString('utf8'), {
@@ -936,6 +943,7 @@ function createApp(config) {
         isFiltered,
         stats,
         listings: topListings,
+        priorityIndiaRows,
         hubPages
       });
       content = Buffer.from(injected, 'utf8');

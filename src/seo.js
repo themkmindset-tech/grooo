@@ -1,6 +1,7 @@
 'use strict';
 
 const { formatPostedWeeksAgo, renderFloatingChannelsDockHtml } = require('../public/catalog-data');
+const { INDIA_STATE_UT_DIRECTORY } = require('./db');
 
 function slugify(input) {
   const raw = String(input || '')
@@ -986,7 +987,88 @@ function renderSsrHomepageCard(item) {
   </article>`;
 }
 
-function injectHomepageSeoHtml(html, { baseUrl, isFiltered, stats, listings = [], hubPages = [] }) {
+function renderIndiaPriorityShowcaseHtml(priorityIndiaRows = []) {
+  const byUrl = new Map();
+  for (const r of priorityIndiaRows) {
+    byUrl.set(r.url, r.canonical_path || `/group/${r.id}/`);
+  }
+
+  const renderRegionRow = (entry) => {
+    const label = `${entry.number}. ${entry.state} – ${entry.capital}`;
+    if (entry.urls.length === 0) {
+      return `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low/70">
+          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtmlAttr(label)}</span>
+          <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-[11px] shrink-0">Coming Soon</span>
+        </div>`;
+    }
+    const linksHtml = entry.urls
+      .map((u, idx) => {
+        const href = byUrl.get(u);
+        const btnText = entry.urls.length > 1 ? `Join Ch ${idx + 1}` : 'Join Channel';
+        if (!href) {
+          return `<a href="${escapeHtmlAttr(u)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container shrink-0">${btnText} <span class="click-hand-blink" aria-hidden="true">👆</span></a>`;
+        }
+        return `<a href="${escapeHtmlAttr(href)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary font-label text-label-sm hover:from-light-primary-container hover:to-light-primary shrink-0">${btnText} <span class="click-hand-blink" aria-hidden="true">👆</span></a>`;
+      })
+      .join(' ');
+    return `
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors">
+        <span class="font-label text-label-md text-light-on-surface">${escapeHtmlAttr(label)}</span>
+        <div class="flex items-center gap-1.5 shrink-0">${linksHtml}</div>
+      </div>`;
+  };
+
+  const states = INDIA_STATE_UT_DIRECTORY.filter((e) => e.regionType === 'State');
+  const uts = INDIA_STATE_UT_DIRECTORY.filter((e) => e.regionType === 'UT');
+
+  return `
+    <section id="india-priority-channels" aria-label="India 28 States and 8 Union Territories Priority WhatsApp Channels" class="rounded-lg border-2 border-light-primary/35 bg-gradient-to-br from-light-surface-container-lowest via-light-surface-container-low to-light-secondary-container/30 p-gutter-lg flex flex-col gap-gutter-md">
+      <details open class="group">
+        <summary class="flex flex-wrap items-center justify-between gap-gutter-sm cursor-pointer list-none">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm uppercase tracking-wide">Top Priority · Showing First</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">31 Verified Channels</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+              🇮🇳 INDIA – 28 STATES &amp; 8 UNION TERRITORIES
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              🌏 Join your State's WhatsApp Channel and stay connected! Select any State or Union Territory below.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-primary">
+            <span>Show / Collapse List</span>
+          </span>
+        </summary>
+
+        <div class="mt-gutter-md flex flex-col gap-gutter-md">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface mb-2">🇮🇳 28 States of India</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${states.map(renderRegionRow).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface mb-2">🇮🇳 8 Union Territories</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${uts.map(renderRegionRow).join('')}
+            </div>
+          </div>
+
+          <div class="p-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-wrap items-center justify-between gap-2 font-body text-body-sm text-light-on-surface-variant">
+            <span>❤️ <strong>SUPPORT &amp; SHARE:</strong> 📢 Join your state's WhatsApp Channel · 👥 Share this list with friends, family &amp; groups · 🇮🇳 Let's connect all Indians across the country!</span>
+            <span class="font-label text-label-md text-light-primary">JAI HIND! 🇮🇳</span>
+          </div>
+        </div>
+      </details>
+    </section>
+  `;
+}
+
+function injectHomepageSeoHtml(html, { baseUrl, isFiltered, stats, listings = [], priorityIndiaRows = [], hubPages = [] }) {
   const title = 'Join Group Link — Verified WhatsApp, Telegram & Arattai Groups';
   const description = `Browse ${stats.totalActive} active and freshly checked social groups & channels across ${stats.platformsCount} platforms and ${stats.countriesCount} countries. No login required.`;
   const canonical = `${baseUrl}/`;
@@ -1011,10 +1093,11 @@ function injectHomepageSeoHtml(html, { baseUrl, isFiltered, stats, listings = []
   ].join('\n  ');
 
   let out = html.replace(/<title>[\s\S]*?<\/title>/i, seoHeadBlock);
+  out = out.replace('<!-- SSR_INDIA_PRIORITY_PLACEHOLDER -->', renderIndiaPriorityShowcaseHtml(priorityIndiaRows));
   if (listings.length > 0) {
-    const cardsHtml = listings.slice(0, 12).map(renderSsrHomepageCard).join('\n');
+    const cardsHtml = listings.slice(0, 36).map(renderSsrHomepageCard).join('\n');
     out = out.replace('<!-- SSR_CARDS_PLACEHOLDER -->', cardsHtml);
-    out = out.replace('Loading listings...', `Showing ${Math.min(listings.length, 12)} of ${stats.totalActive} active listings`);
+    out = out.replace('Loading listings...', `Showing ${Math.min(listings.length, 36)} of ${stats.totalActive} active listings`);
   }
   if (hubPages.length > 0) {
     const hubLinksHtml = hubPages

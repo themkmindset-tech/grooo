@@ -47,8 +47,20 @@ test('Competitive SEO: SSR homepage cards, ItemList/FAQPage/Twitter tags, popula
     assert.ok(homeHtml.includes('name="twitter:card" content="summary"'));
     assert.ok(homeHtml.includes('type="application/rss+xml"'));
     assert.ok(homeHtml.includes('/group/remote-tech-jobs-india-1/'));
+    assert.ok(homeHtml.includes('id="india-priority-channels"'));
+    assert.ok(homeHtml.includes('INDIA – 28 STATES &amp; 8 UNION TERRITORIES'));
+    assert.ok(homeHtml.includes('Andhra Pradesh – Amaravati'));
+    assert.ok(homeHtml.includes('Delhi (NCT) – New Delhi'));
     assert.ok(homeHtml.includes('/whatsapp-channels/'));
     assert.ok(homeHtml.includes('/jobs-whatsapp-groups/'));
+
+    // Priority India State/UT Channels appear FIRST in live API feed
+    const apiTopRes = await fetch(`${baseUrl}/api/v1/listings?limit=35`);
+    assert.equal(apiTopRes.status, 200);
+    const apiTopJson = await apiTopRes.json();
+    assert.ok(apiTopJson.data.items[0].title.includes('Andhra Pradesh'));
+    assert.ok(apiTopJson.data.items.slice(0, 31).some((it) => it.title.includes('West Bengal')));
+    assert.ok(apiTopJson.data.items.slice(0, 31).some((it) => it.title.includes('Puducherry')));
 
     // 2. Populated high-intent hubs now index cleanly & /jobs-whatsapp-groups/ includes FAQPage schema
     for (const hubPath of ['/whatsapp-channels/', '/india/tamil/', '/india/hindi/', '/telegram-groups/', '/jobs-whatsapp-groups/']) {

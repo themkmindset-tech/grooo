@@ -469,6 +469,118 @@ function buildExpandedInviteUrl(platform, countryCode, templateKey) {
   }
 }
 
+const INDIA_STATE_UT_DIRECTORY = [
+  // 28 States of India
+  { regionType: 'State', number: 1, state: 'Andhra Pradesh', capital: 'Amaravati', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEXqlsJP20vYOGzYV37'] },
+  { regionType: 'State', number: 2, state: 'Arunachal Pradesh', capital: 'Itanagar', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEAhyIBA1f2TLfTwm0S'] },
+  { regionType: 'State', number: 3, state: 'Assam', capital: 'Dispur', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEGnerBPzjeMmwsA313'] },
+  { regionType: 'State', number: 4, state: 'Bihar', capital: 'Patna', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029Vb9jOAODeOMyAALjHz1o'] },
+  { regionType: 'State', number: 5, state: 'Chhattisgarh', capital: 'Raipur', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029Vb9kHwzKWEKiQwke9E1L'] },
+  { regionType: 'State', number: 6, state: 'Goa', capital: 'Panaji', language: 'English', urls: ['https://whatsapp.com/channel/0029Vb9GBma3WHTcFYvUfQ20'] },
+  { regionType: 'State', number: 7, state: 'Gujarat', capital: 'Gandhinagar', language: 'English', urls: ['https://whatsapp.com/channel/0029VbDmcejC6Zvnp2CqiM14'] },
+  { regionType: 'State', number: 8, state: 'Haryana', capital: 'Chandigarh', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029VbDwPzzI1rcnSirgRU0u'] },
+  { regionType: 'State', number: 9, state: 'Himachal Pradesh', capital: 'Shimla', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029Vb9d0hoJZg40z64nwL0Y'] },
+  { regionType: 'State', number: 10, state: 'Jharkhand', capital: 'Ranchi', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029VbEl2Vu1noz1uM6UKc1p'] },
+  { regionType: 'State', number: 11, state: 'Karnataka', capital: 'Bengaluru', language: 'English', urls: ['https://whatsapp.com/channel/0029VbA3lEcJ93wNf9jhTM3I'] },
+  { regionType: 'State', number: 12, state: 'Kerala', capital: 'Thiruvananthapuram', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEAJ0rLdQek5P03Ic1U'] },
+  { regionType: 'State', number: 13, state: 'Madhya Pradesh', capital: 'Bhopal', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029Vb9yN3g2P59gYuf1pL17'] },
+  { regionType: 'State', number: 14, state: 'Maharashtra', capital: 'Mumbai', language: 'English', urls: ['https://whatsapp.com/channel/0029Vb9fQCBDDmFcE97ZK427'] },
+  { regionType: 'State', number: 15, state: 'Manipur', capital: 'Imphal', language: 'English', urls: ['https://whatsapp.com/channel/0029VbE30DCJZg3zMtVO7o3o'] },
+  { regionType: 'State', number: 16, state: 'Meghalaya', capital: 'Shillong', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEQcDqFsn0mS1s0Es3u'] },
+  { regionType: 'State', number: 17, state: 'Mizoram', capital: 'Aizawl', language: 'English', urls: ['https://whatsapp.com/channel/0029VbDjs3DIiRopUVG6sN3G'] },
+  { regionType: 'State', number: 18, state: 'Nagaland', capital: 'Kohima', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEbVpu8aKvAtvK6sK2D'] },
+  { regionType: 'State', number: 19, state: 'Odisha', capital: 'Bhubaneswar', language: 'English', urls: ['https://whatsapp.com/channel/0029Vb9s6fJF6smyz25GSr1d'] },
+  { regionType: 'State', number: 20, state: 'Punjab', capital: 'Chandigarh', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEHXn39Bb5wSKHC9V37'] },
+  { regionType: 'State', number: 21, state: 'Rajasthan', capital: 'Jaipur', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029VbEcUIG11ulVrIcWze2Q'] },
+  { regionType: 'State', number: 22, state: 'Sikkim', capital: 'Gangtok', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEhOGj7z4kcmdZqha3q'] },
+  { regionType: 'State', number: 23, state: 'Tamil Nadu', capital: 'Chennai', language: 'Tamil', urls: ['https://whatsapp.com/channel/0029VbEJWkEG3R3i4r0oqL03'] },
+  { regionType: 'State', number: 24, state: 'Telangana', capital: 'Hyderabad', language: 'English', urls: ['https://whatsapp.com/channel/0029VbEkuSG2v1J0tVdCcs3S'] },
+  { regionType: 'State', number: 25, state: 'Tripura', capital: 'Agartala', language: 'English', urls: ['https://whatsapp.com/channel/0029VbDrRwy0wajk3o8Uld1z'] },
+  { regionType: 'State', number: 26, state: 'Uttar Pradesh', capital: 'Lucknow', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029VbEvsqEJZg46Nf1Glj1n'] },
+  { regionType: 'State', number: 27, state: 'Uttarakhand', capital: 'Dehradun', language: 'Hindi', urls: ['https://whatsapp.com/channel/0029VbEJ5eVKrWQpEy4DfC3s'] },
+  { regionType: 'State', number: 28, state: 'West Bengal', capital: 'Kolkata', language: 'English', urls: ['https://whatsapp.com/channel/0029Vb9OiB360eBb1YfOrO0J'] },
+  // 8 Union Territories of India
+  { regionType: 'UT', number: 1, state: 'Andaman and Nicobar Islands', capital: 'Sri Vijaya Puram', language: 'English', urls: [] },
+  { regionType: 'UT', number: 2, state: 'Chandigarh', capital: 'Chandigarh', language: 'English', urls: [] },
+  { regionType: 'UT', number: 3, state: 'Dadra and Nagar Haveli and Daman and Diu', capital: 'Daman', language: 'English', urls: [] },
+  {
+    regionType: 'UT',
+    number: 4,
+    state: 'Delhi (NCT)',
+    capital: 'New Delhi',
+    language: 'Hindi',
+    urls: [
+      'https://whatsapp.com/channel/0029Vb92idQ002T05wUzje2H',
+      'https://whatsapp.com/channel/0029Vb9ijGi4inoxvqsl2c1L'
+    ]
+  },
+  { regionType: 'UT', number: 5, state: 'Jammu and Kashmir', capital: 'Srinagar (Summer), Jammu (Winter)', language: 'English', urls: [] },
+  { regionType: 'UT', number: 6, state: 'Ladakh', capital: 'Leh', language: 'English', urls: [] },
+  { regionType: 'UT', number: 7, state: 'Lakshadweep', capital: 'Kavaratti', language: 'English', urls: [] },
+  { regionType: 'UT', number: 8, state: 'Puducherry', capital: 'Puducherry', language: 'Tamil', urls: ['https://whatsapp.com/channel/0029Vb9eXeRHgZWaZy2VAR0K'] }
+];
+
+function seedPriorityIndiaChannelsIfNeeded(db) {
+  const insertPriority = db.prepare(`
+    INSERT OR IGNORE INTO listings (
+      title, platform, type, category, country, state, city, language, keywords,
+      url, description, status, verified, bump_score, report_count, index_status, quality_score,
+      last_checked_at, expires_at, created_at, updated_at
+    ) VALUES (?, 'WhatsApp', 'Channel', 'News & Local', 'India', ?, ?, ?, ?, ?, ?, 'active', 1, ?, 0, 'index', 98, ?, ?, ?, ?)
+  `);
+  const ensurePriorityRank = db.prepare(`
+    UPDATE listings
+    SET verified = 1,
+        bump_score = CASE WHEN bump_score < ? THEN ? ELSE bump_score END,
+        status = 'active',
+        index_status = 'index'
+    WHERE url = ?
+  `);
+
+  const now = Date.now();
+  let inserted = 0;
+  let rankIdx = 0;
+  db.exec('BEGIN;');
+  try {
+    for (const entry of INDIA_STATE_UT_DIRECTORY) {
+      entry.urls.forEach((url, urlIndex) => {
+        const bumpScore = 10040 - rankIdx;
+        const suffix = entry.urls.length > 1 ? ` (Channel ${urlIndex + 1})` : '';
+        const title = `${entry.state} – ${entry.capital} Official WhatsApp Channel${suffix}`;
+        const description = `Top-priority India ${entry.regionType === 'UT' ? 'Union Territory' : 'State'} WhatsApp Channel${suffix} for ${entry.state} (${entry.capital}). Join for state updates, civic alerts, and regional news without exposing your phone number.`;
+        const keywords = 'India, Official, State Updates, News, Regional';
+        const checkedAt = new Date(now - (20 + rankIdx) * 60 * 1000).toISOString();
+        const expiresAt = computeExpiryIso(checkedAt);
+        const cityVal = entry.capital.includes('(') ? entry.capital.split('(')[0].split(',')[0].trim() : entry.capital;
+        const res = insertPriority.run(
+          title,
+          entry.state,
+          cityVal,
+          entry.language,
+          keywords,
+          url,
+          description,
+          bumpScore,
+          checkedAt,
+          expiresAt,
+          checkedAt,
+          checkedAt
+        );
+        if (Number(res.changes || 0) === 0) {
+          ensurePriorityRank.run(bumpScore, bumpScore, url);
+        }
+        inserted += Number(res.changes || 0);
+        rankIdx += 1;
+      });
+    }
+    db.exec('COMMIT;');
+  } catch (err) {
+    db.exec('ROLLBACK;');
+    throw err;
+  }
+  return inserted;
+}
+
 function seedListingsIfEmpty(db) {
   const row = db.prepare('SELECT COUNT(*) AS count FROM listings').get();
   if (row.count === 0) {
@@ -511,6 +623,7 @@ function seedListingsIfEmpty(db) {
     }
   }
 
+  seedPriorityIndiaChannelsIfNeeded(db);
   seedExpandedCatalogIfNeeded(db);
   return db.prepare('SELECT COUNT(*) AS count FROM listings').get().count;
 }
@@ -588,12 +701,14 @@ function bootstrapAdminFromEnv(db, { username, password }) {
 module.exports = {
   INITIAL_LISTINGS,
   COUNTRY_CATALOG,
+  INDIA_STATE_UT_DIRECTORY,
   LISTING_TTL_DAYS,
   computeExpiryIso,
   pruneExpiredListings,
   openDatabase,
   runMigrations,
   seedListingsIfEmpty,
+  seedPriorityIndiaChannelsIfNeeded,
   seedExpandedCatalogIfNeeded,
   bootstrapAdminFromEnv
 };
